@@ -6,8 +6,10 @@ const empty = Symbol.for('react.memo_cache_sentinel')
 
 function useMemoCache(size: number) {
   const cache = slot<{ current?: unknown[] }>(() => ({}))
-  if (cache.current?.length !== size)
+  if (cache.current?.length !== size) {
+    // oxlint-disable-next-line unicorn/no-new-array -- The compiler supplies a slot count. Fill it without a per-slot callback.
     cache.current = new Array<unknown>(size).fill(empty)
+  }
   return cache.current
 }
 

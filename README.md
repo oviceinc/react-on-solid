@@ -95,4 +95,8 @@ Create the adapter once outside the component. Changing a signal updates the mou
 
 This package targets client-side Solid 1.x apps with Vite. Check the [compatibility notes](docs/runtime.md#compatibility-limits) for differences in scheduling, profiling and server rendering. A dependency can still declare React as a peer.
 
-Run `npm run check` for type checks, development and production unit tests, and a browser check of the packed package. See [testing prerequisites](docs/testing.md) and [the release workflow](docs/releasing.md) before tagging a version.
+Run `npm run check` locally before opening a PR. It covers both required GitHub checks, `lint` and `test`. See [contributing](https://github.com/oviceinc/solid-react-compat/blob/main/CONTRIBUTING.md), [testing prerequisites](docs/testing.md) and [the release workflow](docs/releasing.md).
+
+## License
+
+[MIT](LICENSE) © 2026 oVice, Inc. The optional Excalidraw dependency is distributed separately under its own license.

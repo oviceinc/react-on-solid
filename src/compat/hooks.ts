@@ -526,7 +526,7 @@ export const isDiscreteInput = (event: Event) => discreteInputs.has(event.type)
 // listener target, or effects that keep updating would hold up the next task.
 const settledTargets = new WeakMap<Event, EventTarget | null>()
 function settleNativeInput() {
-  // oxlint-disable-next-line typescript/no-deprecated -- a listener would miss events whose propagation is stopped
+  // A listener would miss events whose propagation is stopped.
   const event = typeof window === 'undefined' ? undefined : window.event
   if (!event || !isDiscreteInput(event)) return
   if (settledTargets.get(event) === event.currentTarget) return

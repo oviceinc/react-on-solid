@@ -1068,7 +1068,7 @@ describe('Solid rendering of existing JSX', () => {
 
     it('leaves passive effects queued once no item waits for them', () => {
       const effect = vi.fn()
-      let replace = (_: unknown) => {}
+      let replace!: (value: unknown) => void
       function Replaced() {
         const [node, setNode] = useState<unknown>(null)
         replace = setNode
@@ -1087,8 +1087,8 @@ describe('Solid rendering of existing JSX', () => {
     })
 
     it('waits for the registration while a boundary is hidden', async () => {
-      let suspend = (_: boolean) => {}
-      let finish = (_: string) => {}
+      let suspend!: (value: boolean) => void
+      let finish!: (value: string) => void
       const loading = new Promise<string>((resolve) => (finish = resolve))
       function Status() {
         const [suspended, setSuspended] = useState(false)
