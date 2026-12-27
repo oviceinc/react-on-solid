@@ -48,17 +48,24 @@ Start with [the Solid parent](example/src/main.tsx) and [the React component](ex
 
 ## Excalidraw benchmark
 
-We built the same 120-rectangle scene twice with `@oviceinc/excalidraw@0.17.29`. One build uses React DOM 19.3.1. The other uses the Vite plugin and SolidJS 1.9.21. Both use the same editor code and run without React Compiler.
+We built the same 120-rectangle scene twice with `@oviceinc/excalidraw@0.17.29`. One build uses React DOM 19.3.1. The other uses the Vite plugin and SolidJS 1.9.21. Both use the same prebuilt editor without React Compiler.
 
-| Metric | React DOM | Solid compatibility layer | Change |
-| --- | ---: | ---: | ---: |
-| Initial JavaScript, gzip | 375.1 KiB | 324.0 KiB | −51.1 KiB (−13.6%) |
-| Mount to first scene-ready `onChange` | 23.85 ms | 20.95 ms | −2.90 ms |
-| Move 120 rectangles to matching `onChange` | 0.75 ms | 0.90 ms | +0.15 ms |
+| Metric | React DOM | Solid compatibility layer |
+| --- | ---: | ---: |
+| Initial JavaScript, gzip | 375.45 KiB | 324.35 KiB |
+| Mount editor | 24.30 ms | 20.70 ms |
+| Move one rectangle | 0.60 ms | 0.85 ms |
+| Move all rectangles | 0.75 ms | 0.90 ms |
+| Switch tools (selection ↔ rectangle) | 1.25 ms | 1.88 ms |
+| Change zoom (100% ↔ 110%) | 0.50 ms | 0.70 ms |
+| Toggle view mode | 1.55 ms | 0.70 ms |
+| JS heap after GC | 5.89 MiB | 5.88 MiB |
 
-The Solid build shipped less JavaScript and reached the initial callback sooner. Updating the whole scene took slightly longer. These timings measure editor notifications. They exclude page loading and do not measure paint time or FPS.
+The Solid build shipped 51.1 KiB (13.6%) less initial JavaScript. Solid reached the mount and view-mode callbacks sooner. React DOM reached the move, tool and zoom callbacks sooner. Live JS heap was similar.
 
-Medians across 20 runs per build in headless Chrome on an Apple M4. [Method and reproduction steps](docs/excalidraw.md#reproduce-the-benchmark) · [Raw samples](docs/excalidraw-samples.csv)
+Timings and heap sizes are medians across 20 runs per build in headless Chrome on an Apple M4. Timers stop at the matching `onChange` callback. They exclude page loading and do not measure paint time or FPS. Heap usage covers the page after garbage collection and excludes native canvas and GPU memory.
+
+[Method and reproduction steps](docs/excalidraw.md#reproduce-the-benchmark) · [Raw samples](docs/excalidraw-samples.csv)
 
 ## Use a React component from Solid
 
