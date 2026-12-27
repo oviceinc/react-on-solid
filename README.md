@@ -52,7 +52,6 @@ We built the same 120-rectangle scene twice with `@oviceinc/excalidraw@0.17.29`.
 
 | Metric | React DOM | Solid compatibility layer |
 | --- | ---: | ---: |
-| Initial JavaScript, gzip | 375.45 KiB | 324.35 KiB |
 | Mount editor | 24.30 ms | 20.70 ms |
 | Move one rectangle | 0.60 ms | 0.85 ms |
 | Move all rectangles | 0.75 ms | 0.90 ms |
@@ -61,7 +60,7 @@ We built the same 120-rectangle scene twice with `@oviceinc/excalidraw@0.17.29`.
 | Toggle view mode | 1.55 ms | 0.70 ms |
 | JS heap after GC | 5.89 MiB | 5.88 MiB |
 
-The Solid build shipped 51.1 KiB (13.6%) less initial JavaScript. Solid reached the mount and view-mode callbacks sooner. React DOM reached the move, tool and zoom callbacks sooner. Live JS heap was similar.
+Solid reached the mount and view-mode callbacks sooner. React DOM reached the move, tool and zoom callbacks sooner. Live JS heap was similar.
 
 Timings and heap sizes are medians across 20 runs per build in headless Chrome on an Apple M4. Timers stop at the matching `onChange` callback. They exclude page loading and do not measure paint time or FPS. Heap usage covers the page after garbage collection and excludes native canvas and GPU memory.
 

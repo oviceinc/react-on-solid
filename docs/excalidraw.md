@@ -79,7 +79,7 @@ npm run benchmark
 
 The editor pins older Radix UI packages whose peer ranges stop at React 18. npm reports peer warnings for those packages with the React 19 baseline. The locked benchmark installed and completed with npm 11.12.1. These dependencies are isolated from the main package.
 
-Set `CHROME_PATH` for a different Chromium executable. Set `ROUNDS` to a positive even number to change the sample count. The runner prints the environment, compressed bytes, median timings, heap usage and individual samples for each build. The benchmark is independent of release CI.
+Set `CHROME_PATH` for a different Chromium executable. Set `ROUNDS` to a positive even number to change the sample count. The runner prints the environment, median timings, heap usage and individual samples for each build. The benchmark is independent of release CI.
 
 ### Workload and measurement
 
@@ -101,8 +101,7 @@ Both move cases pass the entire array to the editor. The single move replaces on
 
 After timed updates, the runner samples two canvas pixels before and after one extra 30 px move. It waits up to 2.5 seconds for each expected pixel pattern. This confirms that a rectangle actually moved without introducing canvas readback into the timings. A failed check stops the benchmark.
 
-- **Initial JavaScript** sums the gzip level 9 sizes of the entry and its static JS imports. This includes the standalone editor, renderer and benchmark code. It excludes CSS, fonts and lazy chunks. An existing Solid app may share parts of this runtime.
-- **JS heap** uses Chrome's `Runtime.getHeapUsage` after `HeapProfiler.collectGarbage` with the editor still mounted. It measures the page's live V8 heap after the workload. It excludes native canvas and GPU allocations. It cannot establish peak memory consumption or the presence of a leak.
+With the editor still mounted, the runner calls Chrome's `HeapProfiler.collectGarbage` and then `Runtime.getHeapUsage`. This measures the page's live V8 heap after the workload. It excludes native canvas and GPU allocations. It cannot establish peak memory consumption or the presence of a leak.
 
 ### Recorded run
 
