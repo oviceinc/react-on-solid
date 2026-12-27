@@ -1,0 +1,97 @@
+{
+  "name": "@oviceinc/solid-react-compat",
+  "version": "0.0.0-development",
+  "description": "Run React components and hooks on SolidJS with Vite.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oviceinc/solid-react-compat.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "vite.mjs",
+    "vite.d.mts",
+    "docs",
+    "example/src",
+    "example/vite.config.ts",
+    "example/index.html",
+    "example/tsconfig.json",
+    "vitest.mjs",
+    "vitest.d.mts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "import": "./dist/web.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    },
+    "./test-utils": {
+      "types": "./dist/test-utils.d.ts",
+      "import": "./dist/test-utils.js"
+    },
+    "./vite": {
+      "types": "./vite.d.mts",
+      "import": "./vite.mjs"
+    },
+    "./vitest": {
+      "types": "./vitest.d.mts",
+      "import": "./vitest.mjs"
+    }
+  },
+  "scripts": {
+    "dev": "vite example",
+    "build": "node --input-type=module -e \"import {rmSync} from 'node:fs'; rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:package": "node scripts/check-package.mjs",
+    "check": "node --test scripts/release-version.check.mjs tests/vite.test.mjs && npm run typecheck && npm test && npm run test:package",
+    "predev": "npm run build",
+    "benchmark": "npm run build && node scripts/benchmark.mjs"
+  },
+  "peerDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@types/react": "^19",
+    "solid-js": "^1.9.21",
+    "vite": "^8.0.0",
+    "vite-plugin-solid": "^2.11.17",
+    "vitest": "^5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "@testing-library/dom": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.21",
+    "@rolldown/plugin-babel": "0.3.2",
+    "@testing-library/dom": "10.4.2",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@vitejs/plugin-react": "6.3.1",
+    "babel-plugin-react-compiler": "1.0.0",
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.66.1",
+    "solid-js": "1.9.21",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vite-plugin-solid": "2.11.17",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}
