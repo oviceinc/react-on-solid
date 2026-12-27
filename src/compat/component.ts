@@ -32,7 +32,7 @@ export class Component {
   componentDidUpdate?(props: Props, state: Props): void
   componentWillUnmount?(): void
   componentDidCatch?(error: unknown, info: { componentStack: string }): void
-  shouldComponentUpdate?(props: Props, state: Props): boolean
+  shouldComponentUpdate?(props: Props, state: Props, context: unknown): boolean
 }
 Object.assign(Component.prototype, { isReactComponent: {} })
 
@@ -78,11 +78,14 @@ export function createInstance(type: ClassView, props: Accessor<Props>) {
       ? { ...instance.state, ...derived }
       : instance.state
     instance.state = state
+    const nextContext = context()
     const changed =
       force ||
       !previous ||
-      (instance.shouldComponentUpdate?.(next, nextState) ?? true)
-    instance.context = context()
+      (instance.shouldComponentUpdate?.(next, nextState, nextContext) ??
+        true) ||
+      !Object.is(instance.context, nextContext)
+    instance.context = nextContext
     instance.props = previous = next
     instance.state = current = nextState
     force = false

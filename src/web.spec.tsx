@@ -2,6 +2,7 @@
 import {
   createContext,
   createSignal,
+  DEV,
   ErrorBoundary,
   getOwner,
   lazy,
@@ -24,6 +25,10 @@ function unmount() {
   dispose = undefined
 }
 afterEach(unmount)
+
+it('uses the requested Solid build', ({ task }) => {
+  expect(Boolean(DEV)).toBe(task.file.projectName === 'development')
+})
 
 it('gives each component its own owner', () => {
   const owners: (Owner | null)[] = []

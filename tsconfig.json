@@ -10,5 +10,11 @@
     "types": ["node", "vite/client"],
     "noEmit": true
   },
-  "include": ["src", "vite.d.mts", "vitest.d.mts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "tests/parity",
+    "vite.d.mts",
+    "vitest.d.mts",
+    "vitest.config.ts"
+  ]
 }
