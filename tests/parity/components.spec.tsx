@@ -189,6 +189,33 @@ it('contextType updates a PureComponent even when its props stay equal', () => {
   expect(container.textContent).toBe('B')
 })
 
+it('renders matching props and context through a memoized class and a DOM wrapper', () => {
+  const Users = createContext<Record<string, { name: string }>>({})
+  const renders: string[] = []
+  class Label extends PureComponent<{ id: string }> {
+    static contextType = Users
+    declare context: Record<string, { name: string }>
+    render() {
+      const name = this.context[this.props.id].name
+      renders.push(name)
+      return name
+    }
+  }
+  const User = memo(Label)
+  const tree = (id: string, name: string) => (
+    <Users.Provider value={id ? { [id]: { name } } : {}}>
+      <section>{id && <User id={id} />}</section>
+    </Users.Provider>
+  )
+  const { container, rerender } = mount(tree('a', 'Ada'))
+  rerender(tree('b', 'Bob'))
+  expect(container.textContent).toBe('Bob')
+  rerender(tree('b', 'Ben'))
+  expect(container.textContent).toBe('Ben')
+  rerender(tree('', ''))
+  expect(renders).toEqual(['Ada', 'Bob', 'Ben'])
+})
+
 it('passes the next context to shouldComponentUpdate and never hides provider changes', () => {
   const Room = createContext('initial')
   const checks: string[] = []

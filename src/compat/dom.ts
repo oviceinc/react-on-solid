@@ -1,6 +1,6 @@
 import { batch, createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
-import { disposeTree } from './cleanup.js'
+import { withCleanupErrors } from './cleanup.js'
 import { jsx, Portal } from './elements.js'
 import { renderView } from './render.js'
 import { flushPending } from './hooks.js'
@@ -8,21 +8,21 @@ import { version } from './react.js'
 
 export { version }
 export function flushSync<T>(run?: () => T) {
-  const errors: unknown[] = []
-  const result = batch(() => {
-    const value = run?.()
-    flushPending(errors)
-    return value
-  })
-  // Solid drops the updates of a batch that throws.
-  if (errors.length) throw errors[0]
-  return result
+  // Solid drops the updates of a batch that throws. Surface effect and
+  // cleanup failures only after the whole batch has committed.
+  return withCleanupErrors((errors) =>
+    batch(() => {
+      const value = run?.()
+      flushPending(errors)
+      return value
+    })
+  )
 }
 export function unstable_batchedUpdates<A extends unknown[], R>(
   callback: (...args: A) => R,
   ...args: A
 ) {
-  return batch(() => callback(...args))
+  return withCleanupErrors(() => batch(() => callback(...args)))
 }
 export const createPortal = (
   children: unknown,
@@ -42,13 +42,14 @@ export function createRoot(container: Element) {
   let mounted: ReturnType<typeof mountRoot> | undefined = mountRoot(container)
   return {
     render(child: unknown) {
-      if (!mounted) throw new Error('Cannot update an unmounted root.')
-      mounted.set(() => child)
+      const current = mounted
+      if (!current) throw new Error('Cannot update an unmounted root.')
+      withCleanupErrors(() => current.set(() => child))
     },
     unmount() {
       const current = mounted
       mounted = undefined
-      if (current) disposeTree(current.dispose)
+      if (current) withCleanupErrors(current.dispose)
     }
   }
 }

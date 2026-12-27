@@ -1,6 +1,6 @@
 import { setImmediate as nextTurn } from 'node:timers/promises'
 import { Component, useEffect, useLayoutEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { createComponent, createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
@@ -181,5 +181,122 @@ it.each(['ref', 'effect', 'class'])(
     button.click()
     expect(calls).toEqual(['unsubscribed'])
     expect(host.childNodes).toHaveLength(0)
+  }
+)
+
+it('reports a nested root cleanup error to its own caller', () => {
+  const inner = createRoot(document.createElement('div'))
+  const outer = createRoot(document.createElement('div'))
+  const failure = new Error('inner cleanup')
+  let caught: unknown
+  function Child() {
+    useLayoutEffect(
+      () => () => {
+        throw failure
+      },
+      []
+    )
+    return null
+  }
+  function Parent() {
+    useLayoutEffect(
+      () => () => {
+        try {
+          inner.unmount()
+        } catch (error) {
+          caught = error
+        }
+      },
+      []
+    )
+    return null
+  }
+  act(() => {
+    inner.render(<Child />)
+    outer.render(<Parent />)
+  })
+  outer.unmount()
+  expect(caught).toBe(failure)
+})
+
+it('routes cleanup failures to a boundary that stays mounted', async () => {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const caught: string[] = []
+  class Boundary extends Component<{ children: React.ReactNode }> {
+    state = { failed: false }
+    static getDerivedStateFromError() {
+      return { failed: true }
+    }
+    componentDidCatch(error: Error) {
+      caught.push(error.message)
+    }
+    render() {
+      return this.state.failed ? 'fallback' : this.props.children
+    }
+  }
+  function Child() {
+    useLayoutEffect(
+      () => () => {
+        throw new Error('cleanup')
+      },
+      []
+    )
+    return null
+  }
+  try {
+    flushSync(() =>
+      root.render(
+        <Boundary>
+          <Child />
+        </Boundary>
+      )
+    )
+    flushSync(() => root.render(<Boundary>after</Boundary>))
+    await nextTurn()
+    expect(caught).toEqual(['cleanup'])
+    expect(host.textContent).toBe('fallback')
+  } finally {
+    root.unmount()
+  }
+})
+
+it.each(['direct', 'batched'])(
+  'detaches every removed sibling after a cleanup error (%s render)',
+  (mode) => {
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    const events: string[] = []
+    function Item({ id }: { id: number }) {
+      useLayoutEffect(
+        () => () => {
+          events.push('removed ' + id)
+          if (id === 1) throw new Error('first cleanup')
+        },
+        [id]
+      )
+      return <button onClick={() => events.push('click ' + id)}>{id}</button>
+    }
+    const list = (ids: number[]) => (
+      <div>
+        {ids.map((id) => (
+          <Item key={id} id={id} />
+        ))}
+      </div>
+    )
+    try {
+      root.render(list([1, 2]))
+      const buttons = Array.from(host.querySelectorAll('button'))
+      expect(buttons).toHaveLength(2)
+      const replace = () => root.render(list([3]))
+      expect(mode === 'direct' ? replace : () => flushSync(replace)).toThrow(
+        'first cleanup'
+      )
+      for (const button of buttons) button.click()
+      expect(events).toEqual(['removed 1', 'removed 2'])
+      expect(host.textContent).toBe('3')
+    } finally {
+      root.unmount()
+    }
   }
 )

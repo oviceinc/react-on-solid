@@ -27,7 +27,7 @@ Development and production differ in how Solid creates component owners. Running
 
 ## Compare behavior with React DOM
 
-Each file in `tests/parity/*.spec.tsx` runs in three isolated Vitest projects using happy-dom. The `react-dom` project loads the real React and React DOM packages without the compatibility plugin. The `development` and `production` projects redirect the same imports to source modules backed by the corresponding Solid build. Tests under `src/` only run in those two Solid projects.
+Each `.spec.ts` or `.spec.tsx` file under `tests/parity/` runs in three isolated Vitest projects using happy-dom. The `react-dom` project loads the real React and React DOM packages without the compatibility plugin. The `development` and `production` projects redirect the same imports to source modules backed by the corresponding Solid build. Tests under `src/` only run in those two Solid projects.
 
 For example, [the keyed input test](https://github.com/oviceinc/solid-react-compat/blob/main/tests/parity/elements.spec.tsx) edits a field and reverses the rows. All three renderers must keep the edit on the original row. To reproduce a failure, run the same test in the reference and compatibility projects.
 

@@ -1,4 +1,10 @@
-import { createSignal, onCleanup, untrack, type Accessor } from 'solid-js'
+import {
+  createRenderEffect,
+  createSignal,
+  onCleanup,
+  untrack,
+  type Accessor
+} from 'solid-js'
 import { runCleanup } from './cleanup.js'
 import { attach, observe, useLayoutEffect } from './hooks.js'
 import { shallowEqual, type LegacyContext, type Props } from './elements.js'
@@ -44,15 +50,33 @@ export class PureComponent extends Component {
 }
 
 export type ClassView = typeof Component & {
+  defaultProps?: Props
   getDerivedStateFromProps?(props: Props, state: Props): Props | null
   getDerivedStateFromError?(error: unknown): Props
   contextType?: LegacyContext<unknown>
 }
 
+// cloneElement preserves explicit undefined in the element. Class constructors
+// and lifecycle methods still receive the default, without mutating that element.
+function resolveProps(type: ClassView, input: Props) {
+  const defaults = type.defaultProps
+  if (!defaults) return input
+  let result = input
+  for (const name of Object.keys(defaults)) {
+    if (input[name] !== undefined) continue
+    if (result === input) result = { ...input }
+    result[name] = defaults[name]
+  }
+  return result
+}
+
 export function createInstance(type: ClassView, props: Accessor<Props>) {
   const [tick, invalidate] = createSignal(0)
   const context = () => type.contextType && useContext(type.contextType)
-  const instance = new type(untrack(props), untrack(context))
+  const instance = new type(
+    resolveProps(type, untrack(props)),
+    untrack(context)
+  )
   const callbacks: (() => void)[] = []
   let force = false
   let mounted = false
@@ -69,9 +93,18 @@ export function createInstance(type: ClassView, props: Accessor<Props>) {
     if (mounted) runCleanup(() => instance.componentWillUnmount?.())
   })
 
+  // A provider can notify a deeply nested class before the new props reach it.
+  // Read context alongside props, then refresh any context-only changes once
+  // the parent memos have propagated their updates.
+  if (type.contextType) {
+    createRenderEffect(() => {
+      if (!Object.is(instance.context, context())) invalidate((n) => n + 1)
+    })
+  }
+
   const read = observe(() => {
     tick()
-    const next = props()
+    const next = resolveProps(type, props())
     const before = previous
     const state = current
     const derived = type.getDerivedStateFromProps?.(next, instance.state)
@@ -79,7 +112,7 @@ export function createInstance(type: ClassView, props: Accessor<Props>) {
       ? { ...instance.state, ...derived }
       : instance.state
     instance.state = state
-    const nextContext = context()
+    const nextContext = untrack(context)
     const changed =
       force ||
       !previous ||
