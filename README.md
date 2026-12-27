@@ -95,6 +95,8 @@ Create the adapter once outside the component. Changing a signal updates the mou
 
 This package targets client-side Solid 1.x apps with Vite. Check the [compatibility notes](docs/runtime.md#compatibility-limits) for differences in scheduling, profiling and server rendering. A dependency can still declare React as a peer.
 
+The browser runtime depends on SolidJS. This repository installs React and React DOM as development dependencies for [comparison tests](docs/testing.md#compare-behavior-with-react-dom). CI also builds an app from the packed package with neither React runtime installed.
+
 Run `npm run check` locally before opening a PR. It covers both required GitHub checks, `lint` and `test`. See [contributing](https://github.com/oviceinc/solid-react-compat/blob/main/CONTRIBUTING.md), [testing prerequisites](docs/testing.md) and [the release workflow](docs/releasing.md).
 
 ## License

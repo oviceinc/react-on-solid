@@ -22,10 +22,11 @@ import {
 } from 'solid-js'
 import { insert, Portal as SolidPortal } from 'solid-js/web'
 import { bindPortal, bindProps } from './attributes.js'
+import { disposeTree } from './cleanup.js'
 import { Component, createInstance, type ClassView } from './component.js'
 import {
   Fragment,
-  isValidElement,
+  isDescription,
   jsx,
   Portal,
   Profiler,
@@ -54,7 +55,7 @@ function isList(child: unknown): child is Iterable<unknown> {
 }
 
 function describe(child: unknown): Description {
-  if (isValidElement(child)) return child
+  if (isDescription(child)) return child
   // Preserve empty positions so toggling an adjacent sibling retains focus.
   if (child == null || typeof child === 'boolean') return empty
   if (
@@ -107,7 +108,10 @@ function makeSlot(item: Description, svg: boolean): Slot {
   const compare = (type as { compare?: (a: Props, b: Props) => boolean })
     .compare
   const [props, update] = createSignal(item.props, {
-    equals: compare ?? Object.is
+    // A custom memo comparator cannot veto moving a ref to a new owner.
+    equals: compare
+      ? (a, b) => compare(a, b) && (a.ref ?? null) === (b.ref ?? null)
+      : Object.is
   })
   return createRoot((dispose) => {
     try {
@@ -144,7 +148,7 @@ export function renderView(read: Accessor<unknown>, svg = false): JSX.Element {
   function release(entry: Slot) {
     if (roots === entry) roots = undefined
     else if (!(roots instanceof Set && roots.delete(entry))) return
-    entry.dispose?.()
+    if (entry.dispose) disposeTree(entry.dispose)
   }
   // Removing the last resource may unblock a transition. Complete that
   // update only after the entire subtree has been released.
