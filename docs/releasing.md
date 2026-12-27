@@ -4,7 +4,7 @@ Pushing a tag such as `v1.2.3` starts the [Package workflow](https://github.com/
 
 | Event | What runs |
 | --- | --- |
-| Pull request or push to `main` | Install dependencies from the lockfile and run `npm run check`. No publishing. |
+| Pull request, merge queue or push to `main` | Run the [lint and test checks](testing.md#check-this-repository) in parallel. No publishing. |
 | Push a tag matching `vX.Y.Z` | Set the package version in the runner's checkout, run the same checks and publish the tested tarball. |
 | Push another tag starting with `v` | Fail validation before publishing. Tags without the `v` prefix do not start this workflow. |
 
@@ -32,7 +32,7 @@ git tag v1.2.3 HEAD
 git push origin refs/tags/v1.2.3
 ```
 
-1. Open **Actions → Package** and find the run for the tag. The `check` job installs dependencies and exercises the packaged code with read-only repository access.
+1. Open **Actions → Package** and find the run for the tag. Both `lint` and `test` must pass. These jobs have read-only repository access. The `test` job builds, exercises and uploads the tarball.
 2. The `publish` job downloads that run's tested `package.tgz` and verifies its name, version and registry. It publishes the same archive with lifecycle scripts disabled. Only this job has `packages: write`, and only the publish step receives `NODE_AUTH_TOKEN` from the workflow's `GITHUB_TOKEN`.
 3. Check the package version and access settings in GitHub. Follow the [consumer setup](getting-started.md#install-a-tagged-release) in a clean project and try `npm install @oviceinc/solid-react-compat@1.2.3`.
 
