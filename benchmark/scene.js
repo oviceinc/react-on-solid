@@ -1,8 +1,8 @@
 // Identical entry for both builds. Only Vite's resolution of React changes.
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Excalidraw, convertToExcalidrawElements } from '@oviceinc/excalidraw'
-import '@oviceinc/excalidraw/index.css'
+import { Excalidraw, convertToExcalidrawElements } from '@excalidraw/excalidraw'
+import '@excalidraw/excalidraw/index.css'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 async function settle() {

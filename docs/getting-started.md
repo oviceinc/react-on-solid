@@ -2,9 +2,20 @@
 
 Use Node.js 24 and npm. To run the bundled example, `npm ci` and `npm run dev` from the repository root are enough. The steps below install the package in a separate Vite app.
 
+## Choose a release channel
+
+For versions available on the public npm registry, use a project without a GitHub Packages override for the `@oviceinc` scope. Use the first command for stable releases. The second opts into a numbered development build when one exists.
+
+```sh
+npm install @oviceinc/solid-react-compat
+npm install @oviceinc/solid-react-compat@dev
+```
+
+If the version has not been published to npm yet, use the local archive below or the [GitHub Packages setup](#install-a-tagged-release). Pick one source per project and commit its lockfile.
+
 ## Install a local tarball
 
-This path works before the first GitHub Packages release. Run these commands in a checkout of this repository.
+This path works without registry access to the adapter. Run these commands in a checkout of this repository.
 
 ```sh
 npm ci

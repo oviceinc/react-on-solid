@@ -1,10 +1,22 @@
 # solid-react-compat
 
-**Use existing React components and hooks in a SolidJS app.** Vite redirects their imports to this package. SolidJS runs the components, updates the DOM and cleans up when they unmount. You can keep a React editor while moving the page around it to Solid, without shipping a second rendering engine.
+**Run React components and hooks on SolidJS without bundling React DOM.**
+
+[![Package CI](https://github.com/oviceinc/solid-react-compat/actions/workflows/package.yml/badge.svg?branch=main)](https://github.com/oviceinc/solid-react-compat/actions/workflows/package.yml)
+[![Release tag](https://img.shields.io/github/v/tag/oviceinc/solid-react-compat?label=stable)](https://github.com/oviceinc/solid-react-compat/tags)
+<!-- Enable once the first stable version is on npm.
+[![npm version](https://img.shields.io/npm/v/@oviceinc/solid-react-compat)](https://www.npmjs.com/package/@oviceinc/solid-react-compat)
+-->
+[![Line coverage threshold](https://img.shields.io/badge/line%20coverage%20gate-98%25-168463)](docs/testing.md)
+[![License](https://img.shields.io/badge/license-MIT-4169bd)](LICENSE)
+
+Keep a React editor while migrating the surrounding page to SolidJS. A Vite plugin redirects React imports to the adapter. SolidJS drives state, DOM updates and cleanup. Start with one component in a client-side Solid 1.x app.
+
+**[Try the playground](docs/playground.md)** · [Migration walkthrough](docs/migration.md) · [Compatibility limits](docs/runtime.md#compatibility-limits)
 
 [Get started](docs/getting-started.md) · [React Compiler](docs/compiler.md) · [Runtime and API](docs/runtime.md) · [Testing](docs/testing.md) · [Benchmark](#excalidraw-benchmark) · [Releases](docs/releasing.md)
 
-## See it in action
+## Try it in 30 seconds
 
 From the root of this repository with Node.js 24 and npm, run the included example.
 
@@ -15,7 +27,16 @@ npm run dev
 
 Open the URL Vite prints. Click **Toggle mode** twice, then **Add layer**. The Solid parent changes the mode and the list. A React component displays the result. React Compiler can reuse the filtered list when only the mode changes.
 
-Start with [the Solid parent](example/src/main.tsx) and [the React component](example/src/react/LayerSummary.tsx). To try the package in another app before the first release, [install a local tarball](docs/getting-started.md#install-a-local-tarball). Tagged releases go to GitHub Packages as `@oviceinc/solid-react-compat`.
+Start with [the Solid parent](example/src/main.tsx) and [the React component](example/src/react/LayerSummary.tsx). To try it in your own project, [choose a registry or install the local archive](docs/getting-started.md). The package name is `@oviceinc/solid-react-compat`. Stable builds use `latest`. Opt into development snapshots with `@dev`.
+
+For a prebuilt React library, replace the standalone Solid Vite plugin with this configuration. The plugin includes the Solid transform. For React components you compile yourself, use the [React Compiler preset](docs/compiler.md) as well.
+
+```ts
+import { defineConfig } from 'vite'
+import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
+
+export default defineConfig({ plugins: [solidReactCompat()] })
+```
 
 ## What runs where
 
@@ -48,19 +69,19 @@ Start with [the Solid parent](example/src/main.tsx) and [the React component](ex
 
 ## Excalidraw benchmark
 
-We built the same 120-rectangle scene twice with `@oviceinc/excalidraw@0.17.29`. One build uses React DOM 19.3.1. The other uses the Vite plugin and SolidJS 1.9.21. Both use the same prebuilt editor without React Compiler.
+We built the same 120-rectangle scene twice with the public `@excalidraw/excalidraw@0.18.1` package. One build uses React DOM 19.3.1. The other uses the Vite plugin and SolidJS 1.9.21. Both use the prebuilt editor without React Compiler.
 
 | Metric | React DOM | Solid compatibility layer |
 | --- | ---: | ---: |
-| Mount editor | 24.30 ms | 20.70 ms |
-| Move one rectangle | 0.60 ms | 0.85 ms |
-| Move all rectangles | 0.75 ms | 0.90 ms |
-| Switch tools (selection ↔ rectangle) | 1.25 ms | 1.88 ms |
-| Change zoom (100% ↔ 110%) | 0.50 ms | 0.70 ms |
-| Toggle view mode | 1.55 ms | 0.70 ms |
-| JS heap after GC | 5.89 MiB | 5.88 MiB |
+| Mount editor | 35.40 ms | 26.45 ms |
+| Move one rectangle | 0.70 ms | 0.93 ms |
+| Move all rectangles | 0.90 ms | 1.05 ms |
+| Switch tools (selection ↔ rectangle) | 1.10 ms | 1.60 ms |
+| Change zoom (100% ↔ 110%) | 0.60 ms | 0.85 ms |
+| Toggle view mode | 1.35 ms | 0.80 ms |
+| JS heap after GC | 5.97 MiB | 6.07 MiB |
 
-Solid reached the mount and view-mode callbacks sooner. React DOM reached the move, tool and zoom callbacks sooner. Live JS heap was similar.
+In this run, Solid reached the mount and view-mode callbacks sooner. React DOM reached the move, tool and zoom callbacks sooner. Live JS heap was similar.
 
 Timings and heap sizes are medians across 20 runs per build in headless Chrome on an Apple M4. Timers stop at the matching `onChange` callback. They exclude page loading and do not measure paint time or FPS. Heap usage covers the page after garbage collection and excludes native canvas and GPU memory.
 
@@ -93,11 +114,20 @@ Create the adapter once outside the component. Changing a signal updates the mou
 
 ## Scope and verification
 
+| Example | What the example checks |
+| --- | --- |
+| React hooks | Local counter state, Solid signal updates and cleanup |
+| Radix UI Popover | Opening a portal and passing a selection back to Solid |
+| React Compiler | Child updates with stable and changed props |
+| Excalidraw | Editor startup, drawing and the operations in the benchmark above |
+
+These checks cover specific workflows. Validate your own library and version before migrating.
+
 This package targets client-side Solid 1.x apps with Vite. Check the [compatibility notes](docs/runtime.md#compatibility-limits) for differences in scheduling, profiling and server rendering. A dependency can still declare React as a peer.
 
 The browser runtime depends on SolidJS. This repository installs React and React DOM as development dependencies for [comparison tests](docs/testing.md#compare-behavior-with-react-dom). CI also builds an app from the packed package with neither React runtime installed.
 
-Run `npm run check` locally before opening a PR. It covers both required GitHub checks, `lint` and `test`. See [contributing](https://github.com/oviceinc/solid-react-compat/blob/main/CONTRIBUTING.md), [testing prerequisites](docs/testing.md) and [the release workflow](docs/releasing.md).
+Run `npm run check` locally before opening a PR. It covers both required GitHub checks, `lint` and `test`. See [contributing](https://github.com/oviceinc/solid-react-compat/blob/main/CONTRIBUTING.md), [testing prerequisites](docs/testing.md), [the changelog](https://github.com/oviceinc/solid-react-compat/blob/main/CHANGELOG.md) and [security reporting](https://github.com/oviceinc/solid-react-compat/blob/main/SECURITY.md).
 
 ## License
 

@@ -1,18 +1,18 @@
 # A React whiteboard inside a Solid page
 
-The host controls the editor's read-only prop with a Solid signal. The editor retains its own drawing and undo history while the mode changes.
+This example uses the public `@excalidraw/excalidraw` package. The Solid page toggles the editor's read-only prop with a signal. Keeping the editor mounted lets it retain its drawing and undo history.
 
-This example uses the oVice fork, `@oviceinc/excalidraw@0.17.29`. You need separate access to that package on [GitHub Packages](getting-started.md#install-a-tagged-release). The [included layer example](../example/src/main.tsx) works without it.
+To compare the two renderers from a checkout, [skip to the benchmark](#reproduce-the-benchmark).
 
 ## Set up the editor
 
-[Install the compatibility package](getting-started.md) and add the editor to your app.
+[Install the compatibility package](getting-started.md) and add the editor to your app. To use the same Nano ID, lodash-es and KaTeX versions as the benchmark, merge the `overrides` from the [benchmark manifest](https://github.com/oviceinc/solid-react-compat/blob/main/benchmark/package.json) into your app's `package.json` before installing the editor.
 
 ```sh
-npm install @oviceinc/excalidraw@0.17.29
+npm install --save-exact @excalidraw/excalidraw@0.18.1
 ```
 
-This app only uses prebuilt React code. For application-owned React components and hooks, preserve the [React Compiler configuration](compiler.md) and add the `define` entry below to it.
+The editor declares React and React DOM as peers, so npm can install both. The Vite plugin redirects their imports and [checks the production build](runtime.md#bundle-check). The editor ships prebuilt JavaScript, so the [library-only configuration](getting-started.md#library-only-configuration) works here. Keep [React Compiler enabled](compiler.md) if your app also contains its own React components and hooks.
 
 ```ts
 // vite.config.ts
@@ -20,8 +20,7 @@ import { defineConfig } from 'vite'
 import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
 
 export default defineConfig({
-  plugins: [solidReactCompat()],
-  define: { 'process.env.IS_PREACT': false }
+  plugins: [solidReactCompat()]
 })
 ```
 
@@ -33,8 +32,8 @@ Use the [HTML entry](getting-started.md#check-the-integration) and save the foll
 /** @jsxImportSource solid-js */
 import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
-import { Excalidraw } from '@oviceinc/excalidraw'
-import '@oviceinc/excalidraw/index.css'
+import { Excalidraw } from '@excalidraw/excalidraw'
+import '@excalidraw/excalidraw/index.css'
 import { fromReact } from '@oviceinc/solid-react-compat'
 
 const Board = fromReact(Excalidraw)
@@ -58,6 +57,12 @@ render(() => <Whiteboard />, document.getElementById('app')!)
 
 Import the editor stylesheet and give its parent a nonzero height. A mounted editor with a zero-height parent looks like a failed render.
 
+To serve fonts locally, copy the `fonts` directory from `node_modules/@excalidraw/excalidraw/dist/prod/` to `public/fonts`. For a page served at the app root, add this script to `index.html` before the module entry.
+
+```html
+<script>window.EXCALIDRAW_ASSET_PATH = new URL('./', document.baseURI).href</script>
+```
+
 ## Check a production build
 
 1. Run `npx vite build`, then `npx vite preview`. Draw a rectangle in the preview.
@@ -65,11 +70,11 @@ Import the editor stylesheet and give its parent a nonzero height. A mounted edi
 3. Click **Enable editing**. Confirm that the same shape is still visible.
 4. Use **Undo**. The rectangle should disappear.
 
-These interactions passed in Chrome with the installed tarball and the oVice fork. The build included the editor and passed the [React module check](runtime.md#bundle-check). This is a manual integration example. The upstream editor, multiplayer synchronization and the full editing surface require their own verification.
+This example passed the four steps above in headless Chrome using pointer input and canvas pixel checks. The benchmark below drives the editor through its API. Check any additional interactions and collaboration features separately in your app.
 
 ## Reproduce the benchmark
 
-Run from a repository checkout. The optional benchmark has a separate lockfile. The regular test suite installs its own React DOM baseline and requires no access to the private editor. Use Node.js 24, npm and Chrome. Configure `NODE_AUTH_TOKEN` for the [GitHub Packages registry](getting-started.md#install-a-tagged-release) before installing the benchmark dependencies. The benchmark's `.npmrc` scopes this credential to `npm.pkg.github.com`.
+Run these commands from the repository root with Node.js 24, npm and Google Chrome. The optional benchmark has a separate lockfile. Both installs use the public npm registry and work without credentials.
 
 ```sh
 npm ci
@@ -79,7 +84,7 @@ npm run benchmark
 
 The editor pins older Radix UI packages whose peer ranges stop at React 18. npm reports peer warnings for those packages with the React 19 baseline. The locked benchmark installed and completed with npm 11.12.1. These dependencies are isolated from the main package.
 
-Set `CHROME_PATH` for a different Chromium executable. Set `ROUNDS` to a positive even number to change the sample count. The runner prints the environment, median timings, heap usage and individual samples for each build. The benchmark is independent of release CI.
+Set `CHROME_PATH` for a different Chromium executable. Set `ROUNDS` to a positive even number to change the number of measured pairs (default 20). The runner serves the builds and fonts locally and blocks external browser requests. It prints the environment followed by one JSON line per renderer with median timings, heap usage and individual samples. The benchmark is independent of release CI.
 
 ### Workload and measurement
 
@@ -105,7 +110,7 @@ With the editor still mounted, the runner calls Chrome's `HeapProfiler.collectGa
 
 ### Recorded run
 
-The [README results](../README.md#excalidraw-benchmark) used an Apple M4, macOS 15.3.1, Node.js 24.15.0, Vite 8.4.4 and headless Chrome 160.0.8195.45. The editor was `@oviceinc/excalidraw@0.17.29`, React and React DOM were 19.3.1, and SolidJS was 1.9.21.
+The [README results](../README.md#excalidraw-benchmark) used an Apple M4, macOS 15.3.1, Node.js 24.15.0, Vite 8.4.4 and headless Chrome 160.0.8195.45. The editor was `@excalidraw/excalidraw@0.18.1`, React and React DOM were 19.3.1, and SolidJS was 1.9.21.
 
 The runner discarded one warm-up pair, then measured 20 pairs in alternating order. Each page had a fresh browser context. A page performed one mount followed by bulk moves, single moves, tool switches, zooms and mode toggles, in that order. The first round trip per operation was discarded. Each page contributed 12 bulk moves and six samples for each other operation, evenly split between directions.
 
@@ -115,14 +120,14 @@ The following ranges cover the middle 50% of page results (25th–75th percentil
 
 | Metric | React DOM | Solid compatibility layer |
 | --- | ---: | ---: |
-| Mount editor | 23.68–25.43 | 20.28–22.05 |
-| Move one rectangle | 0.50–0.60 | 0.79–0.90 |
-| Move all rectangles | 0.70–0.80 | 0.90–1.00 |
-| Switch tools (selection ↔ rectangle) | 1.20–1.60 | 1.64–2.38 |
-| Change zoom (100% ↔ 110%) | 0.50–0.50 | 0.64–0.75 |
-| Toggle view mode | 1.35–1.70 | 0.65–0.80 |
-| JS heap after GC | 5.88–5.89 | 5.77–5.88 |
+| Mount editor | 33.68–37.60 | 25.60–29.08 |
+| Move one rectangle | 0.65–0.70 | 0.85–0.95 |
+| Move all rectangles | 0.85–0.96 | 1.00–1.10 |
+| Switch tools (selection ↔ rectangle) | 1.00–1.25 | 1.50–1.76 |
+| Change zoom (100% ↔ 110%) | 0.55–0.60 | 0.80–0.95 |
+| Toggle view mode | 1.35–1.43 | 0.70–0.81 |
+| JS heap after GC | 5.96–6.01 | 6.07–6.13 |
 
-Direction can matter. For example, the median time to enter view mode was 0.90 ms with React DOM and 0.70 ms with Solid. Returning to edit mode took 2.95 ms and 0.60 ms, respectively. These figures use only the three samples per direction on each page.
+Direction can matter. The median time to enter view mode was 0.90 ms for both builds. Returning to edit mode took 1.85 ms with React DOM and 0.70 ms with Solid. These figures use the three samples per direction on each page.
 
-The measurements come from one machine and one editor fork. Interpret small timing differences cautiously, especially near the browser timer resolution. These callbacks do not establish paint time, sustained drawing FPS, pointer latency or multiplayer performance.
+The measurements come from one machine and one editor version. Interpret small timing differences cautiously, especially near the browser timer resolution. These callbacks do not establish paint time, sustained drawing FPS, pointer latency or multiplayer performance.
