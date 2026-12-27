@@ -78,6 +78,14 @@ try {
   )
 
   const installed = join(root, 'node_modules', pkg.name)
+  const manifest = JSON.parse(
+    readFileSync(join(installed, 'package.json'), 'utf8')
+  )
+  assert.equal(manifest.license, 'MIT')
+  assert.equal(
+    readFileSync(join(installed, 'LICENSE'), 'utf8'),
+    readFileSync('LICENSE', 'utf8')
+  )
   for (const entry of Object.values(pkg.exports)) {
     for (const file of Object.values(entry)) {
       assert.ok(existsSync(join(installed, file)), 'Missing export ' + file)

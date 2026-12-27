@@ -11,10 +11,14 @@ npm run check
 
 | Command | What it checks |
 | --- | --- |
+| `npm run lint` | Oxlint across the repository, with zero warnings allowed |
 | `npm run typecheck` | TypeScript source and test types |
 | `npm test` | Vitest against both development and production builds of Solid |
 | `npm run test:package` | The installed tarball's exports, types, hook state, compiler cache and example page in both a production preview and a development server |
-| `npm run check` | Tag validation, Vite alias and bundle checks, and all of the above |
+| `npm run test:ci` | Tag validation, Vite alias and bundle checks, type checking, both Vitest builds and the installed package |
+| `npm run check` | Both required checks, `npm run lint` followed by `npm run test:ci` |
+
+The [Package workflow](https://github.com/oviceinc/solid-react-compat/actions/workflows/package.yml) runs two independent jobs. The `lint` job runs `npm run lint`. The `test` job runs `npm run test:ci`. Both must pass before merging into `main` or publishing a tag. If one fails, run its command locally to reproduce the failure.
 
 Development and production differ in how Solid creates component owners. Running both protects the order in which child and parent effects run. An installed-package check also catches missing exports and type declarations that a test using relative source imports could miss.
 

@@ -19,7 +19,7 @@ describe('act', () => {
   })
 
   it('runs effects, and the updates and effects that follow from them', () => {
-    let start = (_: number) => {}
+    let start!: (value: number) => void
     const seen: number[] = []
     mount(() => {
       const [count, setCount] = useState(0)

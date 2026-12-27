@@ -2,6 +2,7 @@ name: Package
 
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
     tags: ['v*']
@@ -9,7 +10,24 @@ on:
 permissions: {}
 
 jobs:
-  check:
+  lint:
+    if: github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+
+  test:
     if: github.event.deleted != true
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -31,7 +49,7 @@ jobs:
           version=$(node scripts/release-version.mjs "$GITHUB_REF_NAME")
           npm version --no-git-tag-version --ignore-scripts "$version"
       - run: npm ci
-      - run: npm run check
+      - run: npm run test:ci
       - name: Save the tested tarball
         if: github.ref_type == 'tag'
         id: upload
@@ -43,8 +61,8 @@ jobs:
           retention-days: 7
 
   publish:
-    needs: check
-    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.check.outputs.artifact-id
+    needs: [lint, test]
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.test.outputs.artifact-id
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -59,7 +77,7 @@ jobs:
           scope: '@oviceinc'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          artifact-ids: ${{ needs.check.outputs.artifact-id }}
+          artifact-ids: ${{ needs.test.outputs.artifact-id }}
           path: artifacts
           merge-multiple: true
       - name: Verify the package identity and destination
