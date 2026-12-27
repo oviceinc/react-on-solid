@@ -1,12 +1,12 @@
 import { defineConfig } from 'vitest/config'
-import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
+import { reactOnSolid } from '@oviceinc/react-on-solid/vite'
 import {
   productionSolid,
   testingAliases
-} from '@oviceinc/solid-react-compat/vitest'
+} from '@oviceinc/react-on-solid/vitest'
 
 export default defineConfig({
-  plugins: [solidReactCompat()],
+  plugins: [reactOnSolid()],
   resolve: { alias: [...testingAliases, ...productionSolid] },
   test: { environment: 'happy-dom', include: ['aliases.test.mjs'] }
 })

@@ -1,17 +1,18 @@
-# Add solid-react-compat to an app
+# Add react-on-solid to an app
 
 Use Node.js 24 and npm. To run the bundled example, `npm ci` and `npm run dev` from the repository root are enough. The steps below install the package in a separate Vite app.
 
 ## Choose a release channel
 
-For versions available on the public npm registry, use a project without a GitHub Packages override for the `@oviceinc` scope. Use the first command for stable releases. The second opts into a numbered development build when one exists.
+Install the stable release from [npm](https://www.npmjs.com/package/@oviceinc/react-on-solid). No GitHub token is needed for the public registry.
 
 ```sh
-npm install @oviceinc/solid-react-compat
-npm install @oviceinc/solid-react-compat@dev
+npm install @oviceinc/react-on-solid
 ```
 
-If the version has not been published to npm yet, use the local archive below or the [GitHub Packages setup](#install-a-tagged-release). Pick one source per project and commit its lockfile.
+The default tag is `latest`. To try a development build when one is available, use `npm install @oviceinc/react-on-solid@dev`. Check the available channels with `npm view @oviceinc/react-on-solid dist-tags`.
+
+If `npm config get @oviceinc:registry` points to GitHub Packages, this project uses the [GitHub Packages setup](#install-a-tagged-release). To test the public release, use a project and npm configuration without that override. You can also [install a local tarball](#install-a-local-tarball).
 
 ## Install a local tarball
 
@@ -25,14 +26,14 @@ npm pack
 The `prepack` script builds the JavaScript and declarations. Copy the path of the resulting `.tgz`. In the **consumer app**, install that file, substituting its actual path.
 
 ```sh
-npm install /absolute/path/to/oviceinc-solid-react-compat-0.0.0-development.tgz
+npm install /absolute/path/to/oviceinc-react-on-solid-0.0.0-development.tgz
 ```
 
 A tarball exercises the same entry points as an installed release. Rebuild and reinstall it to test changes. Keep machine-specific file paths out of a shared lockfile.
 
 ## Install a tagged release
 
-Once a maintainer [publishes a version](releasing.md), you can use GitHub Packages instead. Your GitHub account needs read access to the package. For local installs, use a [classic personal access token with `read:packages`](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#installing-a-package) supplied as `NODE_AUTH_TOKEN` by your credential manager.
+For projects configured to use GitHub Packages, install a [tagged release](releasing.md) from that registry. Your GitHub account needs read access to the package. For local installs, use a [classic personal access token with `read:packages`](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#installing-a-package) supplied as `NODE_AUTH_TOKEN` by your credential manager.
 
 Add the following to the consuming project's `.npmrc`. Keep the environment placeholder literal and keep the token value out of source control. The scope mapping applies to all `@oviceinc` packages in this project.
 
@@ -42,7 +43,7 @@ Add the following to the consuming project's `.npmrc`. Keep the environment plac
 ```
 
 ```sh
-npm install @oviceinc/solid-react-compat
+npm install @oviceinc/react-on-solid
 ```
 
 For a registry access error, check that a release exists, the scope resolves to GitHub Packages and your account has package access. See [npm configuration](https://docs.npmjs.com/cli/v11/configuring-npm/npmrc/) for environment interpolation.
@@ -86,10 +87,10 @@ For a Solid app consuming prebuilt React libraries, put the following in `vite.c
 
 ```ts
 import { defineConfig } from 'vite'
-import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
+import { reactOnSolid } from '@oviceinc/react-on-solid/vite'
 
 export default defineConfig({
-  plugins: [solidReactCompat()]
+  plugins: [reactOnSolid()]
 })
 ```
 

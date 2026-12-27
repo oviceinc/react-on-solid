@@ -1,42 +1,49 @@
-# solid-react-compat
+# react-on-solid
 
 **Run React components and hooks on SolidJS without bundling React DOM.**
 
-[![Package CI](https://github.com/oviceinc/solid-react-compat/actions/workflows/package.yml/badge.svg?branch=main)](https://github.com/oviceinc/solid-react-compat/actions/workflows/package.yml)
-[![Release tag](https://img.shields.io/github/v/tag/oviceinc/solid-react-compat?label=stable)](https://github.com/oviceinc/solid-react-compat/tags)
-<!-- Enable once the first stable version is on npm.
-[![npm version](https://img.shields.io/npm/v/@oviceinc/solid-react-compat)](https://www.npmjs.com/package/@oviceinc/solid-react-compat)
--->
+[![npm version](https://img.shields.io/npm/v/@oviceinc/react-on-solid)](https://www.npmjs.com/package/@oviceinc/react-on-solid)
+[![Package CI](https://github.com/oviceinc/react-on-solid/actions/workflows/package.yml/badge.svg?branch=main)](https://github.com/oviceinc/react-on-solid/actions/workflows/package.yml)
 [![Line coverage threshold](https://img.shields.io/badge/line%20coverage%20gate-98%25-168463)](docs/testing.md)
 [![License](https://img.shields.io/badge/license-MIT-4169bd)](LICENSE)
 
-Keep a React editor while migrating the surrounding page to SolidJS. A Vite plugin redirects React imports to the adapter. SolidJS drives state, DOM updates and cleanup. Start with one component in a client-side Solid 1.x app.
+Keep a React editor while migrating the surrounding page to SolidJS. A Vite plugin redirects React imports to the adapter. SolidJS drives state, DOM updates and cleanup.
 
-**[Try the playground](docs/playground.md)** · [Migration walkthrough](docs/migration.md) · [Compatibility limits](docs/runtime.md#compatibility-limits)
+**[Try the live playground](https://oviceinc.github.io/react-on-solid/)** · [npm](https://www.npmjs.com/package/@oviceinc/react-on-solid) · [Migration walkthrough](docs/migration.md) · [Compatibility limits](docs/runtime.md#compatibility-limits)
 
-[Get started](docs/getting-started.md) · [React Compiler](docs/compiler.md) · [Runtime and API](docs/runtime.md) · [Testing](docs/testing.md) · [Benchmark](#excalidraw-benchmark) · [Releases](docs/releasing.md)
+In the playground, click **Load Excalidraw**, draw a shape, then switch to **View only**. A Solid signal changes the editor mode while the drawing stays in place.
 
-## Try it in 30 seconds
+## Install
 
-From the root of this repository with Node.js 24 and npm, run the included example.
+In a client-side SolidJS 1.x app with Vite 8, install the stable release from npm.
+
+```sh
+npm install @oviceinc/react-on-solid
+```
+
+See the [setup guide](docs/getting-started.md) for peer dependencies, TypeScript settings and registry options.
+
+For a prebuilt React library, replace the standalone Solid plugin in `vite.config.ts` with `reactOnSolid()`. It includes the Solid transform. **If you compile your own React components or hooks, keep [React Compiler](docs/compiler.md) enabled.**
+
+```ts
+import { defineConfig } from 'vite'
+import { reactOnSolid } from '@oviceinc/react-on-solid/vite'
+
+export default defineConfig({ plugins: [reactOnSolid()] })
+```
+
+## Run the example locally
+
+From the [repository](https://github.com/oviceinc/react-on-solid) root, use Node.js 24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. Click **Toggle mode** twice, then **Add layer**. The Solid parent changes the mode and the list. A React component displays the result. React Compiler can reuse the filtered list when only the mode changes.
+Open the URL Vite prints. Click **Toggle mode** twice, then **Add layer**. The [Solid parent](example/src/main.tsx) changes the mode and the list. The [React component](example/src/react/LayerSummary.tsx) displays the result. React Compiler can reuse the filtered list when only the mode changes.
 
-Start with [the Solid parent](example/src/main.tsx) and [the React component](example/src/react/LayerSummary.tsx). To try it in your own project, [choose a registry or install the local archive](docs/getting-started.md). The package name is `@oviceinc/solid-react-compat`. Stable builds use `latest`. Opt into development snapshots with `@dev`.
-
-For a prebuilt React library, replace the standalone Solid Vite plugin with this configuration. The plugin includes the Solid transform. For React components you compile yourself, use the [React Compiler preset](docs/compiler.md) as well.
-
-```ts
-import { defineConfig } from 'vite'
-import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
-
-export default defineConfig({ plugins: [solidReactCompat()] })
-```
+[Playground guide](docs/playground.md) · [Runtime and API](docs/runtime.md) · [Testing](docs/testing.md) · [Benchmark](#excalidraw-benchmark) · [Releases](docs/releasing.md)
 
 ## What runs where
 
@@ -53,7 +60,7 @@ export default defineConfig({ plugins: [solidReactCompat()] })
               hooks, JSX, portals      signals, effects, cleanup
 ```
 
-1. **At build time**, `solidReactCompat()` compiles TSX files that start with `/** @jsxImportSource solid-js */` as Solid. React-style files keep automatic JSX. Vite maps imports such as `react`, `react/jsx-runtime` and `react-dom` to the compatibility implementation.
+1. **At build time**, `reactOnSolid()` compiles TSX files that start with `/** @jsxImportSource solid-js */` as Solid. React-style files keep automatic JSX. Vite maps imports such as `react`, `react/jsx-runtime` and `react-dom` to the compatibility implementation.
 2. **In the browser**, `fromReact` makes a React component usable in Solid JSX. Solid tracks its props, keeps hook state across updates and disposes its effects with the surrounding view.
 3. **During a production build**, the plugin checks the generated chunks for React runtime modules. [See the checks and their limits](docs/runtime.md#bundle-check).
 
@@ -92,7 +99,7 @@ Timings and heap sizes are medians across 20 runs per build in headless Chrome o
 ```tsx
 /** @jsxImportSource solid-js */
 import { createSignal } from 'solid-js'
-import { fromReact } from '@oviceinc/solid-react-compat'
+import { fromReact } from '@oviceinc/react-on-solid'
 import { LayerSummary } from './react/LayerSummary'
 
 const Summary = fromReact(LayerSummary)
@@ -127,7 +134,7 @@ This package targets client-side Solid 1.x apps with Vite. Check the [compatibil
 
 The browser runtime depends on SolidJS. This repository installs React and React DOM as development dependencies for [comparison tests](docs/testing.md#compare-behavior-with-react-dom). CI also builds an app from the packed package with neither React runtime installed.
 
-Run `npm run check` locally before opening a PR. It covers both required GitHub checks, `lint` and `test`. See [contributing](https://github.com/oviceinc/solid-react-compat/blob/main/CONTRIBUTING.md), [testing prerequisites](docs/testing.md), [the changelog](https://github.com/oviceinc/solid-react-compat/blob/main/CHANGELOG.md) and [security reporting](https://github.com/oviceinc/solid-react-compat/blob/main/SECURITY.md).
+Run `npm run check` locally before opening a PR. It covers both required GitHub checks, `lint` and `test`. See [contributing](https://github.com/oviceinc/react-on-solid/blob/main/CONTRIBUTING.md), [testing prerequisites](docs/testing.md), [the changelog](https://github.com/oviceinc/react-on-solid/blob/main/CHANGELOG.md) and [security reporting](https://github.com/oviceinc/react-on-solid/blob/main/SECURITY.md).
 
 ## License
 

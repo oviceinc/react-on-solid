@@ -1,7 +1,7 @@
 /** @jsxImportSource solid-js */
 import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
-import { fromReact } from '@oviceinc/solid-react-compat'
+import { fromReact } from '@oviceinc/react-on-solid'
 import { LayerSummary } from './react/LayerSummary'
 
 const Summary = fromReact(LayerSummary)

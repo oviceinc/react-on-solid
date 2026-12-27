@@ -1,4 +1,4 @@
-# Contributing to solid-react-compat
+# Contributing to react-on-solid
 
 For a compatibility bug, include a minimal component, the expected behavior, the observed behavior and your Node.js, SolidJS and Vite versions. Remove credentials, private package contents and customer data from examples and logs.
 

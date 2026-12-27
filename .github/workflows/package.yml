@@ -94,7 +94,7 @@ jobs:
         run: |
           tar -xOf artifacts/package.tgz package/package.json |
             jq -e --arg version "${GITHUB_REF_NAME#v}" '
-              .name == "@oviceinc/solid-react-compat" and
+              .name == "@oviceinc/react-on-solid" and
               .version == $version and
               .publishConfig.registry == "https://npm.pkg.github.com" and
               .publishConfig.access == "restricted"

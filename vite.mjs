@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import solid from 'vite-plugin-solid'
 
-const packageName = '@oviceinc/solid-react-compat'
+const packageName = '@oviceinc/react-on-solid'
 
 // Native Solid views start with this pragma, which TypeScript needs as well.
 // Every other .tsx file is a React-style view, whatever its name or location.
@@ -36,7 +36,7 @@ const compatibilityDeps = [
 ]
 
 /** @returns {import('vite').PluginOption} */
-export function solidReactCompat({ liveSource = false } = {}) {
+export function reactOnSolid({ liveSource = false } = {}) {
   // In this checkout the test projects run against the same source modules
   // they import directly. Installed packages always contain compiled JS.
   const source =
@@ -53,7 +53,7 @@ export function solidReactCompat({ liveSource = false } = {}) {
   return [
     solidViews(),
     {
-      name: 'ovice-solid-react-compat',
+      name: 'ovice-react-on-solid',
       generateBundle(_, bundle) {
         for (const chunk of Object.values(bundle)) {
           if (chunk.type !== 'chunk') continue
@@ -85,21 +85,21 @@ export function solidReactCompat({ liveSource = false } = {}) {
               ...(source
                 ? [
                     {
-                      find: /^@oviceinc\/solid-react-compat$/,
+                      find: /^@oviceinc\/react-on-solid$/,
                       replacement: file('index')
                     },
                     {
-                      find: /^@oviceinc\/solid-react-compat\/testing$/,
+                      find: /^@oviceinc\/react-on-solid\/testing$/,
                       replacement: file('testing')
                     },
                     {
-                      find: /^@oviceinc\/solid-react-compat\/test-utils$/,
+                      find: /^@oviceinc\/react-on-solid\/test-utils$/,
                       replacement: file('test-utils')
                     }
                   ]
                 : []),
               {
-                find: /^@oviceinc\/solid-react-compat\/web$/,
+                find: /^@oviceinc\/react-on-solid\/web$/,
                 replacement: file('web')
               },
               { find: /^react$/, replacement: runtime('react') },

@@ -21,7 +21,7 @@ npm run check
 | `npm run test:ci` | Tag validation, Vite alias and bundle checks, type checking, the coverage suite and the installed package |
 | `npm run check` | Both required checks, `npm run lint` followed by `npm run test:ci` |
 
-The [Package workflow](https://github.com/oviceinc/solid-react-compat/actions/workflows/package.yml) runs two independent jobs. The `lint` job runs `npm run lint`. The `test` job runs `npm run test:ci`. Both must pass before merging into `main` or publishing a tag. If one fails, run its command locally to reproduce the failure.
+The [Package workflow](https://github.com/oviceinc/react-on-solid/actions/workflows/package.yml) runs two independent jobs. The `lint` job runs `npm run lint`. The `test` job runs `npm run test:ci`. Both must pass before merging into `main` or publishing a tag. If one fails, run its command locally to reproduce the failure.
 
 Development and production differ in how Solid creates component owners. Running both protects the order in which child and parent effects run. An installed-package check also catches missing exports and type declarations that a test using relative source imports could miss.
 
@@ -29,7 +29,7 @@ Development and production differ in how Solid creates component owners. Running
 
 Each `.spec.ts` or `.spec.tsx` file under `tests/parity/` runs in three isolated Vitest projects using happy-dom. The `react-dom` project loads the real React and React DOM packages without the compatibility plugin. The `development` and `production` projects redirect the same imports to source modules backed by the corresponding Solid build. Tests under `src/` only run in those two Solid projects.
 
-For example, [the keyed input test](https://github.com/oviceinc/solid-react-compat/blob/main/tests/parity/elements.spec.tsx) edits a field and reverses the rows. All three renderers must keep the edit on the original row. To reproduce a failure, run the same test in the reference and compatibility projects.
+For example, [the keyed input test](https://github.com/oviceinc/react-on-solid/blob/main/tests/parity/elements.spec.tsx) edits a field and reverses the rows. All three renderers must keep the edit on the original row. To reproduce a failure, run the same test in the reference and compatibility projects.
 
 ```sh
 npm run test:parity -- --project react-dom -t "mapped input nodes"
@@ -74,10 +74,10 @@ npm install -D vitest@^5.1.2 @testing-library/dom@^10.4.2 happy-dom@21
 ```ts
 // vitest.config.ts
 import { defineConfig } from 'vitest/config'
-import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
+import { reactOnSolid } from '@oviceinc/react-on-solid/vite'
 
 export default defineConfig({
-  plugins: [solidReactCompat()],
+  plugins: [reactOnSolid()],
   test: { environment: 'happy-dom' }
 })
 ```
@@ -92,7 +92,7 @@ Use React-style TSX for this test. The helpers render a React element descriptio
 // src/counter.spec.tsx
 import { useState } from 'react'
 import { expect, it } from 'vitest'
-import { fireEvent, render } from '@oviceinc/solid-react-compat/test-utils'
+import { fireEvent, render } from '@oviceinc/react-on-solid/test-utils'
 
 function Counter() {
   const [count, setCount] = useState(0)
@@ -116,11 +116,11 @@ Use `productionSolid` to exercise the Solid build shipped to browsers. For examp
 
 ```ts
 import { defineConfig } from 'vitest/config'
-import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
-import { productionSolid, testingAliases } from '@oviceinc/solid-react-compat/vitest'
+import { reactOnSolid } from '@oviceinc/react-on-solid/vite'
+import { productionSolid, testingAliases } from '@oviceinc/react-on-solid/vitest'
 
 export default defineConfig({
-  plugins: [solidReactCompat()],
+  plugins: [reactOnSolid()],
   resolve: {
     alias: [
       ...testingAliases,
@@ -136,7 +136,7 @@ export default defineConfig({
 The smaller `/testing` entry exports a synchronous `act` helper. It runs the callback, flushes pending updates and effects, then returns the callback's result. Await promises and advance timers separately.
 
 ```ts
-import { act } from '@oviceinc/solid-react-compat/testing'
+import { act } from '@oviceinc/react-on-solid/testing'
 
 act(() => button.click())
 ```

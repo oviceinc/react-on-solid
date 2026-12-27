@@ -2,7 +2,7 @@
 
 A whiteboard is a difficult place to start a UI rewrite. People expect to keep their selection and undo history when the surrounding page changes. If a toolbar toggle remounts the editor, the migration has already changed the product.
 
-At oVice we wanted to move UI code to SolidJS while keeping existing React components, hooks and editor integrations usable. We extracted the adapter into [solid-react-compat](https://github.com/oviceinc/solid-react-compat). The smallest useful experiment is to move ownership of one prop to Solid and check what happens to state inside the component.
+At oVice we wanted to move UI code to SolidJS while keeping existing React components, hooks and editor integrations usable. We extracted the adapter into [react-on-solid](https://github.com/oviceinc/react-on-solid). The smallest useful experiment is to move ownership of one prop to Solid and check what happens to state inside the component.
 
 ## Start with a counter that can lose state
 
@@ -28,7 +28,7 @@ The parent now owns the step. The counter still owns its running total.
 /** @jsxImportSource solid-js */
 // src/Panel.tsx
 import { createSignal } from 'solid-js'
-import { fromReact } from '@oviceinc/solid-react-compat'
+import { fromReact } from '@oviceinc/react-on-solid'
 import { Counter } from './react/Counter'
 
 const StepCounter = fromReact(Counter)

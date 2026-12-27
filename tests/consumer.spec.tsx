@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
-import { fromReact } from '@oviceinc/solid-react-compat'
-import { act } from '@oviceinc/solid-react-compat/testing'
+import { fromReact } from '@oviceinc/react-on-solid'
+import { act } from '@oviceinc/react-on-solid/testing'
 import {
   fireEvent,
   render,
   renderHook
-} from '@oviceinc/solid-react-compat/test-utils'
+} from '@oviceinc/react-on-solid/test-utils'
 import { LayerSummary } from './react/LayerSummary'
 
 it('shares the same hook state across the installed entry points', () => {

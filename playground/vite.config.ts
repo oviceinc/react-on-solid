@@ -2,13 +2,13 @@ import { cpSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import babel from '@rolldown/plugin-babel'
 import { reactCompilerPreset } from '@vitejs/plugin-react'
-import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
+import { reactOnSolid } from '@oviceinc/react-on-solid/vite'
 
 export default defineConfig({
   base: './',
   build: { license: { fileName: 'licenses.md' } },
   plugins: [
-    solidReactCompat(),
+    reactOnSolid(),
     babel({
       presets: [reactCompilerPreset()],
       include: /[/\\]src[/\\]react[/\\]/,

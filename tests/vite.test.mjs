@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { existsSync } from 'node:fs'
-import { solidReactCompat } from '../vite.mjs'
+import { reactOnSolid } from '../vite.mjs'
 
 test('linked source adapters and React aliases share a single runtime', () => {
-  const [, plugin] = solidReactCompat({ liveSource: true })
+  const [, plugin] = reactOnSolid({ liveSource: true })
   const { resolve } = plugin.config({}, { mode: 'development' })
-  const name = '@oviceinc/solid-react-compat'
+  const name = '@oviceinc/react-on-solid'
   for (const id of [
     name,
     name + '/web',
@@ -23,7 +23,7 @@ test('linked source adapters and React aliases share a single runtime', () => {
 })
 
 test('checks lazy chunks for React without rejecting similarly named packages', () => {
-  const [, plugin] = solidReactCompat()
+  const [, plugin] = reactOnSolid()
   const build = (id) =>
     plugin.generateBundle.call(
       {

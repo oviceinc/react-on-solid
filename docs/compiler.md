@@ -15,11 +15,11 @@ npm install -D @vitejs/plugin-react@6 @rolldown/plugin-babel@0.3.2 @babel/core@7
 import babel from '@rolldown/plugin-babel'
 import { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
+import { reactOnSolid } from '@oviceinc/react-on-solid/vite'
 
 export default defineConfig({
   plugins: [
-    solidReactCompat(),
+    reactOnSolid(),
     babel({
       presets: [reactCompilerPreset()],
       include: /[/\\]src[/\\]react[/\\]/,

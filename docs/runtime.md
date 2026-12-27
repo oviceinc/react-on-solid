@@ -16,7 +16,7 @@ A **Solid owner** is the scope that connects reactive computations, context and 
 
 ## What Vite resolves
 
-Register `solidReactCompat()` from `@oviceinc/solid-react-compat/vite` once in a client build. Files that start with `/** @jsxImportSource solid-js */` use the Solid transform. Other React-style TSX produces JSX runtime calls. A prebuilt library already contains these calls or calls to `createElement`. Vite redirects their imports too.
+Register `reactOnSolid()` from `@oviceinc/react-on-solid/vite` once in a client build. Files that start with `/** @jsxImportSource solid-js */` use the Solid transform. Other React-style TSX produces JSX runtime calls. A prebuilt library already contains these calls or calls to `createElement`. Vite redirects their imports too.
 
 | Original import | Implementation in the browser |
 | --- | --- |
@@ -24,13 +24,13 @@ Register `solidReactCompat()` from `@oviceinc/solid-react-compat/vite` once in a
 | `react/jsx-runtime`, `react/jsx-dev-runtime` | JSX element descriptions for the compatibility renderer |
 | `react-dom`, `react-dom/client`, `react-dom/profiling` | Portals, roots, batching and synchronous updates |
 | `react/compiler-runtime` | Memoization slots for React Compiler's default target |
-| `@oviceinc/solid-react-compat/web` | Solid DOM helpers for native Solid TSX, selected by the plugin |
+| `@oviceinc/react-on-solid/web` | Solid DOM helpers for native Solid TSX, selected by the plugin |
 
 The aliases apply to the whole Vite build. If a separate application or test suite needs React DOM, keep its build configuration and module graph separate. A type declaration from `@types/react` remains useful for the input component's public API.
 
 ## Adapter guide
 
-Import these functions from `@oviceinc/solid-react-compat`.
+Import these functions from `@oviceinc/react-on-solid`.
 
 | Goal | Function | Result |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ A Solid component can own that hook's lifetime. In `src/Counter.tsx`, create the
 
 ```tsx
 /** @jsxImportSource solid-js */
-import { createHook } from '@oviceinc/solid-react-compat'
+import { createHook } from '@oviceinc/react-on-solid'
 import { useCounter } from './react/useCounter'
 
 export function Counter() {
@@ -83,7 +83,7 @@ Use `fromReactWithChildren` when a provider needs Solid children. Taking a snaps
 ```tsx
 /** @jsxImportSource solid-js */
 import { createContext, useContext } from 'react'
-import { createHook, fromReactWithChildren } from '@oviceinc/solid-react-compat'
+import { createHook, fromReactWithChildren } from '@oviceinc/react-on-solid'
 
 const Theme = createContext('light')
 const ThemeProvider = fromReactWithChildren(Theme.Provider)

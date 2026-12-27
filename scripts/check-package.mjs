@@ -22,7 +22,7 @@ const artifacts = resolve('artifacts')
 const tarball = join(artifacts, 'package.tgz')
 mkdirSync(artifacts, { recursive: true })
 // Keep the consumer outside the checkout so it cannot resolve our React baseline.
-const root = mkdtempSync(join(tmpdir(), 'solid-react-compat-consumer-'))
+const root = mkdtempSync(join(tmpdir(), 'react-on-solid-consumer-'))
 const reactPackages = ['react', 'react-dom']
 
 // Use the same npm executable and cache as the caller.

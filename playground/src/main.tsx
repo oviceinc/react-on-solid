@@ -1,7 +1,7 @@
 /** @jsxImportSource solid-js */
 import { createSignal, ErrorBoundary, lazy, Show, Suspense } from 'solid-js'
 import { render } from 'solid-js/web'
-import { fromReact } from '@oviceinc/solid-react-compat'
+import { fromReact } from '@oviceinc/react-on-solid'
 import { Counter, RunningTotal, Palette, colors } from './react/Examples'
 import { Compiled, Uncompiled } from './react/Compiler'
 import './style.css'
@@ -21,7 +21,7 @@ const Board = lazy(() => {
   return import('./Board')
 })
 
-const repo = 'https://github.com/oviceinc/solid-react-compat'
+const repo = 'https://github.com/oviceinc/react-on-solid'
 
 function App() {
   const [step, setStep] = createSignal(3)
@@ -37,8 +37,9 @@ function App() {
             <path d="M2 20 16 13 30 20 16 28Z" />
             <path d="M2 12 16 4 30 12 16 20Z" fill-opacity=".65" />
           </svg>
-          solid-react-compat
+          react-on-solid
         </b>
+        <a href="https://www.npmjs.com/package/@oviceinc/react-on-solid">npm ↗</a>
         <a href={repo + '#readme'}>Docs ↗</a>
         <a href={repo + '/tree/main/playground'}>Source ↗</a>
       </nav>

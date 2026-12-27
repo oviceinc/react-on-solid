@@ -22,7 +22,7 @@ export const productionSolid = [
 export const testingAliases = [
   {
     find: /^@testing-library\/react$/,
-    replacement: '@oviceinc/solid-react-compat/test-utils'
+    replacement: '@oviceinc/react-on-solid/test-utils'
   },
   {
     find: /^use-sync-external-store\/shim\/with-selector$/,
