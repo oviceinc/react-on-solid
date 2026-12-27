@@ -72,12 +72,17 @@ async function run(browser, target) {
       Promise.race([
         window.measure(),
         new Promise((_, reject) =>
-          setTimeout(() => reject(Error('Editor timeout')), 12000)
+          setTimeout(() => reject(Error('Editor timeout')), 25000)
         )
       ])
     )
+    // Collect after all timed interactions so forcing GC cannot stall them.
+    const session = await page.context().newCDPSession(page)
+    await session.send('HeapProfiler.collectGarbage')
+    const { usedSize } = await session.send('Runtime.getHeapUsage')
+    await page.evaluate(() => window.disposeEditor())
     assert.deepEqual(errors, [])
-    return sample
+    return { ...sample, heapBytes: usedSize }
   } finally {
     await page.close()
   }
@@ -112,19 +117,23 @@ try {
     }
   }
   for (const { name, gzipBytes, samples } of targets) {
-    const mounts = samples.map((sample) => sample.mount)
-    const edits = samples.map((sample) => median(sample.updates))
+    const summary = {}
+    for (const key of [
+      'mount',
+      'updates',
+      'single',
+      'tool',
+      'zoom',
+      'mode',
+      'heapBytes'
+    ]) {
+      summary[key] = median(
+        samples.map((s) => (Array.isArray(s[key]) ? median(s[key]) : s[key]))
+      )
+    }
     console.log(
-      JSON.stringify(
-        {
-          name,
-          gzipBytes,
-          mountMs: median(mounts),
-          updateMs: median(edits),
-          samples
-        },
-        (_, value) =>
-          typeof value === 'number' ? Number(value.toFixed(3)) : value
+      JSON.stringify({ name, gzipBytes, summary, samples }, (_, value) =>
+        typeof value === 'number' ? Number(value.toFixed(3)) : value
       )
     )
   }
