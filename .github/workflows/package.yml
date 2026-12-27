@@ -35,18 +35,26 @@ jobs:
       contents: read
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      channel: ${{ steps.version.outputs.channel }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           cache: npm
       - name: Derive the package version from the release tag
         if: github.ref_type == 'tag'
+        id: version
         run: |
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "::error::Release tags must point to a commit on main"
+            exit 1
+          }
           version=$(node scripts/release-version.mjs "$GITHUB_REF_NAME")
+          echo "channel=$(node scripts/release-version.mjs "$GITHUB_REF_NAME" --channel)" >> "$GITHUB_OUTPUT"
           npm version --no-git-tag-version --ignore-scripts "$version"
       - run: npm ci
       - name: Run parity tests, enforce coverage and verify the installed package
@@ -92,6 +100,64 @@ jobs:
               .publishConfig.access == "restricted"
             '
       - name: Publish the tested tarball to GitHub Packages
-        run: npm publish ./artifacts/package.tgz --ignore-scripts --registry=https://npm.pkg.github.com
+        run: |
+          flags=()
+          if [[ "$CHANNEL" == dev ]]; then flags+=(--tag dev); fi
+          npm publish ./artifacts/package.tgz --ignore-scripts --registry=https://npm.pkg.github.com "${flags[@]}"
         env:
+          CHANNEL: ${{ needs.test.outputs.channel }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  npm:
+    needs: [test, publish]
+    if: github.event.repository.private == false && vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.test.outputs.artifact-id }}
+          path: artifacts
+          merge-multiple: true
+      - name: Publish the same tested archive to npm with OIDC
+        env:
+          CHANNEL: ${{ needs.test.outputs.channel }}
+        run: |
+          case "$(npm config get @oviceinc:registry)" in
+            undefined|https://registry.npmjs.org|https://registry.npmjs.org/) ;;
+            *) echo "::error::Unexpected @oviceinc registry override"; exit 1 ;;
+          esac
+          flags=()
+          if [[ "$CHANNEL" == dev ]]; then flags+=(--tag dev); fi
+          npm publish ./artifacts/package.tgz --ignore-scripts --provenance \
+            --registry=https://registry.npmjs.org --access public "${flags[@]}"
+
+  release:
+    needs: [test, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.test.outputs.artifact-id }}
+          path: artifacts
+          merge-multiple: true
+      - name: Attach the tested archive and generate release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ needs.test.outputs.channel }}
+        run: |
+          flags=()
+          if [[ "$CHANNEL" == dev ]]; then flags+=(--prerelease --latest=false); fi
+          gh release create "$GITHUB_REF_NAME" artifacts/package.tgz --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --generate-notes "${flags[@]}"

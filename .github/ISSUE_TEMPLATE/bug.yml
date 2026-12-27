@@ -1,0 +1,27 @@
+name: Compatibility bug
+description: Report a difference between the SolidJS adapter and React DOM.
+title: "[Compatibility] "
+body:
+  - type: markdown
+    attributes:
+      value: "For security issues, follow [the private reporting instructions](https://github.com/oviceinc/solid-react-compat/blob/main/SECURITY.md). Remove credentials and customer data."
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction and steps
+      description: Include the Vite plugins, compiler configuration and a small component or a link to a public example.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Include the React DOM result when available. Does the difference occur in development, production or both?
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Package, SolidJS, Vite, Node.js and browser versions
+    validations:
+      required: true

@@ -1,7 +1,23 @@
 {
   "name": "@oviceinc/solid-react-compat",
   "version": "0.0.0-development",
-  "description": "Run React components and hooks on SolidJS with Vite.",
+  "description": "Run React components and hooks on SolidJS with a Vite plugin and migrate one component at a time.",
+  "keywords": [
+    "solidjs",
+    "solid-js",
+    "react",
+    "react-dom",
+    "vite",
+    "vite-plugin",
+    "react-compat",
+    "react-compiler",
+    "react-hooks",
+    "react-to-solid",
+    "migration",
+    "interoperability",
+    "jsx",
+    "typescript"
+  ],
   "license": "MIT",
   "homepage": "https://github.com/oviceinc/solid-react-compat#readme",
   "bugs": {

@@ -1,0 +1,274 @@
+/* Scope page styles away from the editor and its own portals. */
+body {
+  margin: 0;
+  background: #f6f7fb;
+  color: #151c34;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding: 0 5vw;
+  accent-color: var(--accent);
+}
+nav,
+nav b,
+footer,
+.controls,
+.tools,
+.palette,
+.swatches button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+main > nav,
+main > footer {
+  padding: 22px 0;
+  font-size: 14px;
+  gap: 24px;
+}
+main > nav {
+  border-bottom: 1px solid #dde1ed;
+}
+nav b {
+  margin-right: auto;
+  letter-spacing: -0.035em;
+  font-size: 17px;
+}
+nav svg {
+  fill: var(--accent);
+}
+nav a,
+footer a {
+  color: #474e68;
+  font-weight: 550;
+  text-decoration: none;
+}
+nav a:hover,
+footer a:hover {
+  text-decoration: underline;
+}
+main > header {
+  padding: 48px 0 36px;
+}
+main small {
+  font:
+    600 12px/1.5 ui-monospace,
+    monospace;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+main h1,
+main h2 {
+  line-height: 1.08;
+  letter-spacing: -0.038em;
+  margin: 10px 0;
+}
+main h1 {
+  font-size: clamp(36px, 5.15vw, 62px);
+}
+main h2 {
+  font-size: 25px;
+}
+main h1 em {
+  color: var(--accent);
+  font-style: normal;
+}
+main p {
+  max-width: 64ch;
+  color: #555f77;
+  font-size: 15px;
+  margin: 0;
+}
+header > p {
+  font-size: 18px;
+  margin-top: 18px;
+}
+.examples,
+.compiler,
+.stats {
+  display: grid;
+  gap: 18px;
+}
+.examples {
+  grid-template-columns: repeat(3, 1fr);
+}
+main > section,
+.examples > section {
+  background: white;
+  padding: 26px;
+  border-radius: 18px;
+  box-shadow: 0 2px 6px #15204505;
+  border: 1px solid #dfe3ef;
+}
+main > section {
+  margin-top: 18px;
+}
+.examples > section {
+  display: flex;
+  flex-direction: column;
+}
+.examples p {
+  flex: 1;
+  padding-bottom: 20px;
+}
+.stage,
+.stats > div {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  min-height: 126px;
+  border-radius: 12px;
+  background-color: #f6f7fb;
+}
+.stage {
+  background-image: radial-gradient(#dfe4f0 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.stage input {
+  width: 100%;
+  cursor: pointer;
+}
+.controls,
+.palette {
+  justify-content: center;
+}
+.controls output,
+.stats output {
+  font-weight: 650;
+  font-size: 36px;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+.controls button,
+.tools button,
+.palette,
+.swatches button {
+  font:
+    600 15px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+  border-radius: 10px;
+  background: white;
+  color: #252843;
+  border: 1px solid #d5dbea;
+  padding: 12px 16px;
+}
+.controls button,
+.tools button:first-child {
+  color: white;
+  background: var(--accent);
+  border-color: transparent;
+}
+.controls button[aria-label] {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 24px;
+  padding: 0;
+}
+.stage button:hover,
+.tools button:hover {
+  filter: brightness(0.93);
+}
+.palette {
+  box-shadow: 0 3px 7px #1724550e;
+}
+.palette i,
+.swatches i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.swatches {
+  background: white;
+  border: 1px solid #dfe3ef;
+  padding: 6px;
+  box-shadow: 0 10px 28px #0e1a3320;
+  border-radius: 14px;
+}
+.swatches button {
+  border: 0;
+  width: 100%;
+}
+.swatches button:hover {
+  background: #f0f2fa;
+}
+.compiler {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.stats {
+  grid-template-columns: 1fr 1fr;
+}
+.stats > div,
+.tools {
+  color: #555f77;
+  font-size: 14px;
+}
+.stats > div {
+  display: block;
+  padding: 24px 6px;
+}
+.stats > div:first-child {
+  background: color-mix(in srgb, var(--accent) 8%, white);
+  color: var(--accent);
+}
+.stats output {
+  display: block;
+  font-size: 54px;
+  letter-spacing: -0.055em;
+}
+.tools {
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.canvas {
+  height: min(75vh, 650px);
+  margin-top: 16px;
+  border: 1px solid #d5dbea;
+  overflow: hidden;
+  border-radius: 10px;
+}
+@media (max-width: 920px) {
+  .compiler {
+    grid-template-columns: 1fr;
+  }
+  .examples > section {
+    padding: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .examples {
+    grid-template-columns: 1fr;
+  }
+  main > nav,
+  main > footer {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  nav b {
+    font-size: 15px;
+    gap: 6px;
+  }
+  main > header {
+    padding: 32px 0;
+  }
+  main > section,
+  .examples > section {
+    padding: 18px;
+  }
+  .stats {
+    gap: 8px;
+  }
+  .stats > div {
+    padding: 20px 8px;
+  }
+  .stats strong {
+    display: block;
+  }
+}
