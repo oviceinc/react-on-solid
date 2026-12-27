@@ -11,6 +11,8 @@ import {
   rmSync,
   writeFileSync
 } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, createServer, preview } from 'vite'
@@ -19,7 +21,9 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
 const artifacts = resolve('artifacts')
 const tarball = join(artifacts, 'package.tgz')
 mkdirSync(artifacts, { recursive: true })
-const root = mkdtempSync(join(artifacts, 'consumer-'))
+// Keep the consumer outside the checkout so it cannot resolve our React baseline.
+const root = mkdtempSync(join(tmpdir(), 'solid-react-compat-consumer-'))
+const reactPackages = ['react', 'react-dom']
 
 // Use the same npm executable and cache as the caller.
 function npm(args, cwd) {
@@ -56,12 +60,19 @@ try {
   // Reuse the locked tooling. npm may need public metadata to validate
   // the peer ranges even if npm ci already cached all of the tarballs.
   copyFileSync('package-lock.json', join(root, 'package-lock.json'))
+  const devDependencies = { ...pkg.devDependencies }
+  for (const name of [
+    ...reactPackages,
+    '@types/react-dom',
+    '@vitest/coverage-v8'
+  ])
+    delete devDependencies[name]
   writeFileSync(
     join(root, 'package.json'),
     JSON.stringify({
       private: true,
       type: 'module',
-      devDependencies: pkg.devDependencies,
+      devDependencies,
       overrides: pkg.overrides
     })
   )
@@ -82,6 +93,19 @@ try {
   const manifest = JSON.parse(
     readFileSync(join(installed, 'package.json'), 'utf8')
   )
+  const consumer = createRequire(join(installed, 'package.json'))
+  for (const name of reactPackages) {
+    for (const field of [
+      'dependencies',
+      'peerDependencies',
+      'optionalDependencies'
+    ])
+      assert.ok(
+        !Object.hasOwn(manifest[field] ?? {}, name),
+        name + ' in ' + field
+      )
+    assert.throws(() => consumer.resolve(name), { code: 'MODULE_NOT_FOUND' })
+  }
   assert.equal(manifest.license, 'MIT')
   assert.equal(
     readFileSync(join(installed, 'LICENSE'), 'utf8'),

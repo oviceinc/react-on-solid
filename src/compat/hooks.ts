@@ -18,6 +18,7 @@ import {
   type Owner,
   type Signal
 } from 'solid-js'
+import { runCleanup, withCleanupErrors } from './cleanup.js'
 import type { LegacyContext } from './elements.js'
 
 type Cleanup = () => void
@@ -96,7 +97,14 @@ export function retireOwner(owner: Owner, release: Cleanup) {
   retiring.set(owner, removed)
   runWithOwner(owner, () => {
     onCleanup(() => retiring.delete(owner))
-    createEffect(release, undefined, { render: true })
+    // Give the nearest surviving error boundary the first chance to handle
+    // a failed cleanup. Only defer uncaught errors to the enclosing batch.
+    createEffect(
+      () =>
+        runCleanup(() => runWithOwner(owner, () => withCleanupErrors(release))),
+      undefined,
+      { render: true }
+    )
   })
 }
 
@@ -138,10 +146,10 @@ export function observe<T>(read: () => T): Accessor<T | undefined> {
         )
           parent.layouts.delete(item)
       }
-      if (!item.passive) item.dispose?.()
+      if (!item.passive && item.dispose) runCleanup(item.dispose)
     }
     for (const { passive, dispose } of owner.cleanups) {
-      if (passive) dispose?.()
+      if (passive && dispose) runCleanup(dispose)
     }
     owner.cleanups.clear()
   })

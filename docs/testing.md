@@ -13,14 +13,53 @@ npm run check
 | --- | --- |
 | `npm run lint` | Oxlint across the repository, with zero warnings allowed |
 | `npm run typecheck` | TypeScript source and test types |
-| `npm test` | Vitest against both development and production builds of Solid |
+| `npm test` | All Vitest projects without coverage collection |
+| `npm run test:parity` | The same scenarios against React DOM and both Solid builds |
+| `npm run test:memory` | Garbage collection after updates and unmounts, plus cleanup when a callback throws, in both Solid builds |
+| `npm run test:coverage` | All Vitest projects with V8 coverage thresholds for the compatibility runtime |
 | `npm run test:package` | The installed tarball's exports, types, hook state, compiler cache and example page in both a production preview and a development server |
-| `npm run test:ci` | Tag validation, Vite alias and bundle checks, type checking, both Vitest builds and the installed package |
+| `npm run test:ci` | Tag validation, Vite alias and bundle checks, type checking, the coverage suite and the installed package |
 | `npm run check` | Both required checks, `npm run lint` followed by `npm run test:ci` |
 
 The [Package workflow](https://github.com/oviceinc/solid-react-compat/actions/workflows/package.yml) runs two independent jobs. The `lint` job runs `npm run lint`. The `test` job runs `npm run test:ci`. Both must pass before merging into `main` or publishing a tag. If one fails, run its command locally to reproduce the failure.
 
 Development and production differ in how Solid creates component owners. Running both protects the order in which child and parent effects run. An installed-package check also catches missing exports and type declarations that a test using relative source imports could miss.
+
+## Compare behavior with React DOM
+
+Each `.spec.ts` or `.spec.tsx` file under `tests/parity/` runs in three isolated Vitest projects using happy-dom. The `react-dom` project loads the real React and React DOM packages without the compatibility plugin. The `development` and `production` projects redirect the same imports to source modules backed by the corresponding Solid build. Tests under `src/` only run in those two Solid projects.
+
+For example, [the keyed input test](https://github.com/oviceinc/solid-react-compat/blob/main/tests/parity/elements.spec.tsx) edits a field and reverses the rows. All three renderers must keep the edit on the original row. To reproduce a failure, run the same test in the reference and compatibility projects.
+
+```sh
+npm run test:parity -- --project react-dom -t "mapped input nodes"
+npm run test:parity -- --project development -t "mapped input nodes"
+npm run test:parity -- --project production -t "mapped input nodes"
+```
+
+Use public imports and the shared `mount` helper. Keep the assertions identical across renderers. Test visible results such as DOM identity, callback arguments and cleanup. Keep intentional differences in [compatibility limits](runtime.md#compatibility-limits) and cover them in Solid-specific tests.
+
+## Check for memory leaks
+
+Run `npm run test:memory` to isolate the memory tests. Both `npm test` and the required CI `test` job include them. Vitest starts the Solid workers in Node processes with `--expose-gc`. Missing GC support fails the suite.
+
+The tests keep a live view, an unmounted root handle or a detached button reachable, depending on the scenario. They use `WeakRef` to check that the objects each scenario should release can be collected. These include old props, hook state, class instances, DOM nodes and portal content. A mounted view must still handle clicks with its latest props.
+
+When adding a probe, release strong references before awaiting collection. A mock's call history can retain an entire DOM tree. The helper yields to the next event loop turn before each collection because reading a weak reference keeps its target alive for the current job.
+
+The suite also exercises a failing ref, effect or class cleanup. `root.unmount()` should detach the remaining listeners and run the remaining cleanup callbacks before propagating the first error.
+
+Run `npm test -- tests/parity/cleanup.spec.tsx` to compare subscription cleanup, event delivery and root disposal with React DOM. These checks cover specific JavaScript references and behaviors. Browser-native allocations and application-specific leaks need separate profiling.
+
+## Coverage and dependency checks
+
+The required `test` job runs `npm run test:coverage`. It fails if aggregate coverage of `src/compat/**/*.{ts,tsx}` drops below any of these thresholds. Test files are excluded, and untested implementation files count toward the total.
+
+| Lines | Statements | Branches | Functions |
+| ---: | ---: | ---: | ---: |
+| 98% | 95% | 90% | 95% |
+
+Open `coverage/index.html` locally to inspect uncovered paths. The installed-package check separately builds a fresh app outside the repository. It rejects React and React DOM in runtime, peer or optional dependencies and verifies that the app cannot resolve either package. The sample uses Vite, the Solid plugin, TypeScript types and React Compiler during the build.
 
 ## Test an app that consumes the package
 

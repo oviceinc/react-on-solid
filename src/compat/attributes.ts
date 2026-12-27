@@ -6,6 +6,7 @@ import {
   type Accessor
 } from 'solid-js'
 import { assign } from 'solid-js/web'
+import { runCleanup } from './cleanup.js'
 import { attach, isDiscreteInput, settleInput } from './hooks.js'
 import type { Props } from './elements.js'
 
@@ -193,16 +194,17 @@ export function bindPortal(container: Element, marker: Text) {
   })
 }
 
-// Solid owns property diffing and listener removal. Translate only conventions
-// that differ for components written against the React DOM attributes.
+// Solid diffs properties and listeners during updates. At disposal detach
+// only our listeners so retained elements keep their attributes and values.
 export function bindProps(node: Element, props: Accessor<Props>, svg: boolean) {
+  let disposed = false
   let last: unknown
   let release: (() => void) | undefined
   const isSelect = node.localName === 'select'
   const isField =
     isSelect || node.localName === 'input' || node.localName === 'textarea'
   if (isSelect) bindSelect(node as HTMLSelectElement, props)
-  const previous = {}
+  const previous: Props = {}
   const handlers = new Map<string, (event: Event) => void>()
   createRenderEffect(() => {
     const values = props()
@@ -276,7 +278,9 @@ export function bindProps(node: Element, props: Accessor<Props>, svg: boolean) {
           for (const name of names)
             dispatch(current[name] as (event: Event) => void, e)
           if (shouldRestore)
-            queueMicrotask(() => restoreControl(node, untrack(props)))
+            queueMicrotask(() => {
+              if (!disposed) restoreControl(node, untrack(props))
+            })
         }
         handlers.set(id, handler)
       }
@@ -295,5 +299,17 @@ export function bindProps(node: Element, props: Accessor<Props>, svg: boolean) {
       })
     })
   })
-  onCleanup(() => release?.())
+  onCleanup(() => {
+    disposed = true
+    layerProps.delete(node)
+    if (handlers.size) {
+      const listeners: Props = {}
+      for (const key in previous) {
+        if (key.startsWith('on:') || key.startsWith('oncapture:'))
+          listeners[key] = previous[key]
+      }
+      assign(node, {}, svg, true, listeners, true)
+    }
+    if (release) runCleanup(release)
+  })
 }
