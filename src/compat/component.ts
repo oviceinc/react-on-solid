@@ -1,4 +1,5 @@
 import { createSignal, onCleanup, untrack, type Accessor } from 'solid-js'
+import { runCleanup } from './cleanup.js'
 import { attach, observe, useLayoutEffect } from './hooks.js'
 import { shallowEqual, type LegacyContext, type Props } from './elements.js'
 import { useContext } from './hooks.js'
@@ -65,7 +66,7 @@ export function createInstance(type: ClassView, props: Accessor<Props>) {
   }
   onCleanup(() => {
     instance.notify = undefined
-    if (mounted) instance.componentWillUnmount?.()
+    if (mounted) runCleanup(() => instance.componentWillUnmount?.())
   })
 
   const read = observe(() => {
