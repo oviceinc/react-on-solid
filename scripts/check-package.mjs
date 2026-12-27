@@ -61,7 +61,8 @@ try {
     JSON.stringify({
       private: true,
       type: 'module',
-      devDependencies: pkg.devDependencies
+      devDependencies: pkg.devDependencies,
+      overrides: pkg.overrides
     })
   )
   npm(

@@ -25,4 +25,10 @@ See [Testing](docs/testing.md#check-this-repository) to run an individual check.
 2. For a runtime fix, add a regression test under `src/`. The test suite runs it against both Solid builds. For a change to package exports or compiler integration, cover the installed package in `tests/`.
 3. Open a pull request against `main`. Describe what changes for users and how you tested it. Keep the development version in the manifest and lockfile. Maintainers handle [release tags](docs/releasing.md).
 
-GitHub requests review from the [code owners](.github/CODEOWNERS). Both `lint` and `test` must pass.
+The [main branch rules](https://github.com/oviceinc/solid-react-compat/rules/30597993) require both `lint` and `test` to pass and one [code owner](.github/CODEOWNERS) to approve the changes. New commits that change the diff require fresh approval.
+
+## Updating dependencies
+
+The root manifest overrides `parse5` for the Solid JSX build tool. The benchmark manifest overrides the editor's pins for `lodash` and `nanoid`. These overrides affect local npm resolution only. Excalidraw also ships prebuilt copies inside its own distribution. Updating those requires a new editor build.
+
+Revisit these overrides when upgrading their parent packages. Keep both lockfiles in sync with their respective manifests. Run the benchmark separately when changing its dependencies.
