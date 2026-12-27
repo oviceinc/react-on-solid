@@ -1,6 +1,6 @@
 /** @jsxImportSource solid-js */
 import { createSignal } from 'solid-js'
-import { fromReact } from '@oviceinc/solid-react-compat'
+import { fromReact } from '@oviceinc/react-on-solid'
 import { Excalidraw } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 

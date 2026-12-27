@@ -3,7 +3,7 @@ import { cpSync, readFileSync } from 'node:fs'
 import { cpus, platform, arch } from 'node:os'
 import { chromium } from 'playwright-core'
 import { build, preview, version as vite } from 'vite'
-import { solidReactCompat } from '../vite.mjs'
+import { reactOnSolid } from '../vite.mjs'
 
 const root = 'benchmark'
 const rounds = Number(process.env.ROUNDS ?? 20)
@@ -91,7 +91,7 @@ const browser = await chromium.launch(
 )
 try {
   targets.push(await prepare('react', []))
-  targets.push(await prepare('solid', [solidReactCompat()]))
+  targets.push(await prepare('solid', [reactOnSolid()]))
   console.log({
     cpu: cpus()[0].model,
     platform: platform(),

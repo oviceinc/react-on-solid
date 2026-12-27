@@ -1,17 +1,17 @@
 # Releasing a package
 
-The [Package workflow](https://github.com/oviceinc/solid-react-compat/actions/workflows/package.yml) publishes tagged commits on `main`. Pull requests and ordinary pushes only run checks. Keep `0.0.0-development` in the repository. CI sets the real version before testing.
+The [Package workflow](https://github.com/oviceinc/react-on-solid/actions/workflows/package.yml) publishes tagged commits on `main`. Pull requests and ordinary pushes only run checks. Keep `0.0.0-development` in the repository. CI sets the real version before testing.
 
 | Git tag | npm dist-tag | GitHub Release | Install after publication |
 | --- | --- | --- | --- |
-| `v1.2.3` | `latest` | Stable | `npm install @oviceinc/solid-react-compat` |
-| `v1.2.4-dev.1` | `dev` | Prerelease | `npm install @oviceinc/solid-react-compat@dev` |
+| `v1.2.3` | `latest` | Stable | `npm install @oviceinc/react-on-solid` |
+| `v1.2.4-dev.1` | `dev` | Prerelease | `npm install @oviceinc/react-on-solid@dev` |
 
 Use a fresh version for each build. Increase the dev counter within the next planned release, then create a new stable tag after testing. Publishing a dev tag leaves `latest` unchanged. Tag in increasing order within each channel and allow one publication to finish before starting the next. All numeric fields must be safe nonnegative integers with no leading zeros. Other prerelease names and build metadata are rejected.
 
 ## Before tagging
 
-1. Merge the reviewed change into `main`. Update the [changelog](https://github.com/oviceinc/solid-react-compat/blob/main/CHANGELOG.md) as part of the release PR.
+1. Merge the reviewed change into `main`. Update the [changelog](https://github.com/oviceinc/react-on-solid/blob/main/CHANGELOG.md) as part of the release PR.
 2. Verify the chosen commit, tag name and channel locally. The commands below use an example development version.
 3. Check the archive contents. The local check uses the development version in the checkout.
 
@@ -52,16 +52,16 @@ npm publish ./package.tgz --registry=https://registry.npmjs.org --access public 
 npm publish ./package.tgz --registry=https://registry.npmjs.org --access public --ignore-scripts
 ```
 
-4. In npm package settings, configure [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions, owner `oviceinc`, repository `solid-react-compat`, workflow filename `package.yml` and environment `npm`. Restrict the GitHub environment to release tags and configure reviewers appropriate for the organization. Protect release tag creation, updates and deletion in the repository rules.
+4. In npm package settings, configure [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions, owner `oviceinc`, repository `react-on-solid`, workflow filename `package.yml` and environment `npm`. Restrict the GitHub environment to release tags and configure reviewers appropriate for the organization. Protect release tag creation, updates and deletion in the repository rules.
 5. Enable the repository variable `NPM_PUBLISH=true` for **subsequent** tags. GitHub-hosted runners exchange an OIDC identity for publishing rights and request provenance. No permanent npm token is needed. Check the package's provenance on npm after the next release. A manual bootstrap does not have this CI provenance.
-6. Enable the prepared npm badge in the README once the package page resolves. After switching the repository to public, set the [social preview](https://github.com/oviceinc/solid-react-compat/blob/main/.github/assets/social-preview.png) under repository settings and enable private vulnerability reporting.
+6. Check that the README badge links to the published package. Set the [social preview](https://github.com/oviceinc/react-on-solid/blob/main/.github/assets/social-preview.png) under repository settings and enable private vulnerability reporting.
 
 ## Verify or recover
 
-Check the Actions jobs for each registry and verify the exact version with `npm view @oviceinc/solid-react-compat dist-tags --registry=https://registry.npmjs.org` in a clean directory. Test a clean installation. After a dev release, confirm that the stable tag did not move.
+Check the Actions jobs for each registry and verify the exact version with `npm view @oviceinc/react-on-solid dist-tags --registry=https://registry.npmjs.org` in a clean directory. Test a clean installation. After a dev release, confirm that the stable tag did not move.
 
 If one destination fails, check the other destinations before retrying. Rerun only the failed job while its tested artifact is available. Never move a published tag or republish an existing version. For a code fix, make a new PR and release a new version.
 
 ## Demo hosting
 
-Choose GitHub Actions as the Pages source after the repository is public. Set the repository variable `PAGES_ENABLED=true`, then run the Playground workflow on `main`. The workflow tests production assets in Chrome and uploads only `playground/dist`. Verify the resulting URL before linking it from the repository homepage. Subsequent pushes to `main` refresh the demo.
+Choose GitHub Actions as the Pages source. Set the repository variable `PAGES_ENABLED=true`, then run the Playground workflow on `main`. The workflow tests production assets in Chrome and uploads only `playground/dist`. Verify the resulting URL before linking it from the repository homepage. Subsequent pushes to `main` refresh the demo.

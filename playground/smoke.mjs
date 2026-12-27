@@ -4,7 +4,7 @@ import { preview } from 'vite'
 
 // Test the production files under a subpath, as on GitHub Pages.
 const server = await preview({
-  base: '/solid-react-compat/',
+  base: '/react-on-solid/',
   preview: { host: '127.0.0.1', port: 0 }
 })
 let browser

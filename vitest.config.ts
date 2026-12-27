@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 import { productionSolid } from './vitest.mjs'
-import { solidReactCompat } from './vite.mjs'
+import { reactOnSolid } from './vite.mjs'
 
 const parity = 'tests/parity/**/*.spec.{ts,tsx}'
 const suite = {
@@ -30,11 +30,11 @@ export default defineConfig({
         test: { name: 'react-dom', environment: 'happy-dom', include: [parity] }
       },
       {
-        plugins: [solidReactCompat({ liveSource: true })],
+        plugins: [reactOnSolid({ liveSource: true })],
         test: { ...suite, name: 'development' }
       },
       {
-        plugins: [solidReactCompat({ liveSource: true })],
+        plugins: [reactOnSolid({ liveSource: true })],
         resolve: { alias: productionSolid },
         test: { ...suite, name: 'production' }
       }

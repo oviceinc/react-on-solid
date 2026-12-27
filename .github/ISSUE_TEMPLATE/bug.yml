@@ -4,7 +4,7 @@ title: "[Compatibility] "
 body:
   - type: markdown
     attributes:
-      value: "For security issues, follow [the private reporting instructions](https://github.com/oviceinc/solid-react-compat/blob/main/SECURITY.md). Remove credentials and customer data."
+      value: "For security issues, follow [the private reporting instructions](https://github.com/oviceinc/react-on-solid/blob/main/SECURITY.md). Remove credentials and customer data."
   - type: textarea
     id: reproduction
     attributes:

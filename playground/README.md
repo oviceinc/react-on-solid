@@ -1,6 +1,6 @@
 # Interactive playground
 
-Run five examples in one SolidJS page. The [Vite configuration](vite.config.ts) redirects React imports to the local compatibility package and runs React Compiler on [the app’s React components](src/react). The [Solid host](src/main.tsx) uses `fromReact` to mount them.
+[Try five examples](https://oviceinc.github.io/react-on-solid/) in one SolidJS page. The [Vite configuration](vite.config.ts) redirects React imports to the local compatibility package and runs React Compiler on [the app’s React components](src/react). The [Solid host](src/main.tsx) uses `fromReact` to mount them.
 
 ## Run locally
 

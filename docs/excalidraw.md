@@ -6,7 +6,7 @@ To compare the two renderers from a checkout, [skip to the benchmark](#reproduce
 
 ## Set up the editor
 
-[Install the compatibility package](getting-started.md) and add the editor to your app. To use the same Nano ID, lodash-es and KaTeX versions as the benchmark, merge the `overrides` from the [benchmark manifest](https://github.com/oviceinc/solid-react-compat/blob/main/benchmark/package.json) into your app's `package.json` before installing the editor.
+[Install the compatibility package](getting-started.md) and add the editor to your app. To use the same Nano ID, lodash-es and KaTeX versions as the benchmark, merge the `overrides` from the [benchmark manifest](https://github.com/oviceinc/react-on-solid/blob/main/benchmark/package.json) into your app's `package.json` before installing the editor.
 
 ```sh
 npm install --save-exact @excalidraw/excalidraw@0.18.1
@@ -17,10 +17,10 @@ The editor declares React and React DOM as peers, so npm can install both. The V
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite'
-import { solidReactCompat } from '@oviceinc/solid-react-compat/vite'
+import { reactOnSolid } from '@oviceinc/react-on-solid/vite'
 
 export default defineConfig({
-  plugins: [solidReactCompat()]
+  plugins: [reactOnSolid()]
 })
 ```
 
@@ -34,7 +34,7 @@ import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
 import { Excalidraw } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
-import { fromReact } from '@oviceinc/solid-react-compat'
+import { fromReact } from '@oviceinc/react-on-solid'
 
 const Board = fromReact(Excalidraw)
 
@@ -88,7 +88,7 @@ Set `CHROME_PATH` for a different Chromium executable. Set `ROUNDS` to a positiv
 
 ### Workload and measurement
 
-Both builds use the same `benchmark/scene.js`. It imports `createRoot` from `react-dom/client` and `createElement` from `react`. The baseline resolves them to React DOM and React. The other build uses `solidReactCompat()` to redirect them to the Solid implementation. The runner checks which renderer was bundled. Both builds use precompiled editor code with React Compiler off.
+Both builds use the same `benchmark/scene.js`. It imports `createRoot` from `react-dom/client` and `createElement` from `react`. The baseline resolves them to React DOM and React. The other build uses `reactOnSolid()` to redirect them to the Solid implementation. The runner checks which renderer was bundled. Both builds use precompiled editor code with React Compiler off.
 
 The scene contains 120 rectangles in 15 columns and eight rows. Each rectangle measures 40 × 40 px. All fit inside a 1200 × 800 px viewport with a device scale factor of 1. The movement tests shift rectangles 8 px to the right and back.
 

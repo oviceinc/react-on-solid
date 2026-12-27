@@ -1,5 +1,5 @@
 {
-  "name": "solid-react-compat-playground",
+  "name": "react-on-solid-playground",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",
-    "@oviceinc/solid-react-compat": "file:..",
+    "@oviceinc/react-on-solid": "file:..",
     "@radix-ui/react-popover": "1.3.1",
     "solid-js": "1.9.21"
   },
