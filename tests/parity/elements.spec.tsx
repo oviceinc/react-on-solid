@@ -7,6 +7,7 @@ import {
   isValidElement,
   type ReactNode
 } from 'react'
+import { createPortal } from 'react-dom'
 import { expect, it } from 'vitest'
 import { mount } from './mount'
 
@@ -165,4 +166,38 @@ it('keeps explicit undefined overrides when cloning defaulted props', () => {
   const original = createElement(Label)
   expect(original.props.text).toBe('placeholder')
   expect(cloneElement(original, { text: undefined }).props.text).toBeUndefined()
+})
+
+it('applies class defaults at mount and update without rewriting cloned props', () => {
+  class Label extends Component<{ text?: string }> {
+    static defaultProps = { text: 'Guest' }
+    initial = this.props.text
+    render() {
+      return this.props.text
+    }
+  }
+  const ref = createRef<Label>()
+  const named = createElement(Label, { text: 'Ada', ref })
+  const copy = cloneElement(named, { text: undefined })
+  const { container, rerender } = mount(copy)
+  expect(ref.current!.initial).toBe('Guest')
+  expect(container.textContent).toBe('Guest')
+  rerender(named)
+  expect(container.textContent).toBe('Ada')
+  rerender(copy)
+  expect(container.textContent).toBe('Guest')
+  expect(copy.props.text).toBeUndefined()
+})
+
+it('preserves portal identity and edits when mapping children', () => {
+  const target = document.createElement('div')
+  const popup = createPortal(<input />, target, 'popup')
+  const { rerender } = mount(<div>{[popup]}</div>)
+  const first = target.querySelector('input')!
+  first.value = 'draft'
+  rerender(<div>{Children.toArray([popup])}</div>)
+  expect(target.querySelector('input')).toBe(first)
+  expect(Children.map([popup], (child) => [child])![0]).toBe(popup)
+  expect(first.value).toBe('draft')
+  expect(isValidElement(popup)).toBe(false)
 })

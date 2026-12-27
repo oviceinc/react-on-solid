@@ -11,14 +11,22 @@ export function runCleanup(cleanup: () => void) {
   }
 }
 
-export function disposeTree(dispose: () => void) {
-  if (errors) return runCleanup(dispose)
+// Slots removed in a single update share a scope. A nested public root call
+// gets its own scope so its caller can catch the error locally.
+export function withCleanupErrors<T>(run: (errors: unknown[]) => T): T {
+  const previous = errors
   const failures: unknown[] = []
   errors = failures
   try {
-    dispose()
+    const result = run(failures)
+    if (failures.length) throw failures[0]
+    return result
   } finally {
-    errors = undefined
+    errors = previous
   }
-  if (failures.length) throw failures[0]
+}
+
+export function disposeTree(dispose: () => void) {
+  if (errors) runCleanup(dispose)
+  else withCleanupErrors(dispose)
 }

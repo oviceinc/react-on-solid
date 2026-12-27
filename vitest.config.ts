@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config'
 import { productionSolid } from './vitest.mjs'
 import { solidReactCompat } from './vite.mjs'
 
-const parity = 'tests/parity/**/*.spec.tsx'
+const parity = 'tests/parity/**/*.spec.{ts,tsx}'
 const suite = {
   environment: 'happy-dom',
   pool: 'forks' as const,

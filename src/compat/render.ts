@@ -26,7 +26,7 @@ import { disposeTree } from './cleanup.js'
 import { Component, createInstance, type ClassView } from './component.js'
 import {
   Fragment,
-  isValidElement,
+  isDescription,
   jsx,
   Portal,
   Profiler,
@@ -55,7 +55,7 @@ function isList(child: unknown): child is Iterable<unknown> {
 }
 
 function describe(child: unknown): Description {
-  if (isValidElement(child)) return child
+  if (isDescription(child)) return child
   // Preserve empty positions so toggling an adjacent sibling retains focus.
   if (child == null || typeof child === 'boolean') return empty
   if (

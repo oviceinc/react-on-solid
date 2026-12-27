@@ -77,8 +77,14 @@ export function cloneElement(
   }
 }
 
-export function isValidElement(node: unknown): node is Description {
+export function isDescription(node: unknown): node is Description {
   return (node as Description)?.$$typeof === element
+}
+
+// The renderer represents a portal as a description, but Children must not
+// clone it or compose a new key when converting or mapping a list.
+export function isValidElement(node: unknown): node is Description {
+  return isDescription(node) && node.type !== Portal
 }
 
 export const createRef = () => ({ current: null })
@@ -143,19 +149,33 @@ function visitChildren(
   visit: (child: unknown, index: number, path: string) => void
 ) {
   let index = 0
-  function walk(value: unknown, parent: string, position: number) {
+  function walk(
+    value: unknown,
+    parent: string,
+    position: number,
+    resolved = false
+  ) {
     if (typeof value === 'function' || typeof value === 'symbol') return
-    const element = isValidElement(value)
+    const element = isDescription(value)
     if (!element && value != null && typeof value === 'object') {
-      if (!(Symbol.iterator in value))
+      if (!(Symbol.iterator in value)) {
+        if ('then' in value && typeof value.then === 'function')
+          return walk(
+            use(value as PromiseLike<unknown>),
+            parent,
+            position,
+            true
+          )
         throw new Error('Invalid object as a child')
+      }
       const prefix = parent ? parent + position.toString(36) + ':' : '.'
       let i = 0
       for (const child of value as Iterable<unknown>) walk(child, prefix, i++)
       return
     }
+    // A promise inside a list already occupies its position before resolving.
     const key =
-      element && value.key != null
+      element && value.key != null && !(parent && resolved)
         ? '$' + value.key.replaceAll('=', '=0').replaceAll(':', '=2')
         : position.toString(36)
     const child = value == null || typeof value === 'boolean' ? null : value
@@ -189,7 +209,7 @@ function mapChildren(
     } else if (isValidElement(result)) {
       const prefix =
         result.key != null &&
-        (!isValidElement(child) || child.key !== result.key)
+        (!isDescription(child) || child.key !== result.key)
           ? prefixKey(result.key)
           : ''
       mapped.push({ ...result, key: prefix + path })
