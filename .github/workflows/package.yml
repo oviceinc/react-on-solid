@@ -1,0 +1,78 @@
+name: Package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Derive the package version from the release tag
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node scripts/release-version.mjs "$GITHUB_REF_NAME")
+          npm version --no-git-tag-version --ignore-scripts "$version"
+      - run: npm ci
+      - run: npm run check
+      - name: Save the tested tarball
+        if: github.ref_type == 'tag'
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: package-${{ github.run_attempt }}
+          path: artifacts/package.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.check.outputs.artifact-id
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    steps:
+      # No checkout or install in the job with write permission.
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@oviceinc'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.check.outputs.artifact-id }}
+          path: artifacts
+          merge-multiple: true
+      - name: Verify the package identity and destination
+        shell: bash
+        run: |
+          tar -xOf artifacts/package.tgz package/package.json |
+            jq -e --arg version "${GITHUB_REF_NAME#v}" '
+              .name == "@oviceinc/solid-react-compat" and
+              .version == $version and
+              .publishConfig.registry == "https://npm.pkg.github.com" and
+              .publishConfig.access == "restricted"
+            '
+      - name: Publish the tested tarball to GitHub Packages
+        run: npm publish ./artifacts/package.tgz --ignore-scripts --registry=https://npm.pkg.github.com
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
