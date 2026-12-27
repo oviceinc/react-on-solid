@@ -5,6 +5,8 @@ import { solidReactCompat } from './vite.mjs'
 const parity = 'tests/parity/**/*.spec.tsx'
 const suite = {
   environment: 'happy-dom',
+  pool: 'forks' as const,
+  execArgv: ['--expose-gc'],
   include: ['src/**/*.spec.{ts,tsx}', parity]
 }
 

@@ -18,6 +18,7 @@ import {
   type Owner,
   type Signal
 } from 'solid-js'
+import { runCleanup } from './cleanup.js'
 import type { LegacyContext } from './elements.js'
 
 type Cleanup = () => void
@@ -138,10 +139,10 @@ export function observe<T>(read: () => T): Accessor<T | undefined> {
         )
           parent.layouts.delete(item)
       }
-      if (!item.passive) item.dispose?.()
+      if (!item.passive && item.dispose) runCleanup(item.dispose)
     }
     for (const { passive, dispose } of owner.cleanups) {
-      if (passive) dispose?.()
+      if (passive && dispose) runCleanup(dispose)
     }
     owner.cleanups.clear()
   })

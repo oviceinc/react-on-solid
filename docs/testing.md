@@ -15,6 +15,7 @@ npm run check
 | `npm run typecheck` | TypeScript source and test types |
 | `npm test` | All Vitest projects without coverage collection |
 | `npm run test:parity` | The same scenarios against React DOM and both Solid builds |
+| `npm run test:memory` | Garbage collection after updates and unmounts, plus cleanup when a callback throws, in both Solid builds |
 | `npm run test:coverage` | All Vitest projects with V8 coverage thresholds for the compatibility runtime |
 | `npm run test:package` | The installed tarball's exports, types, hook state, compiler cache and example page in both a production preview and a development server |
 | `npm run test:ci` | Tag validation, Vite alias and bundle checks, type checking, the coverage suite and the installed package |
@@ -38,7 +39,19 @@ npm run test:parity -- --project production -t "mapped input nodes"
 
 Use public imports and the shared `mount` helper. Keep the assertions identical across renderers. Test visible results such as DOM identity, callback arguments and cleanup. Keep intentional differences in [compatibility limits](runtime.md#compatibility-limits) and cover them in Solid-specific tests.
 
-### Coverage and dependency checks
+## Check for memory leaks
+
+Run `npm run test:memory` to isolate the memory tests. Both `npm test` and the required CI `test` job include them. Vitest starts the Solid workers in Node processes with `--expose-gc`. Missing GC support fails the suite.
+
+The tests keep a live view, an unmounted root handle or a detached button reachable, depending on the scenario. They use `WeakRef` to check that the objects each scenario should release can be collected. These include old props, hook state, class instances, DOM nodes and portal content. A mounted view must still handle clicks with its latest props.
+
+When adding a probe, release strong references before awaiting collection. A mock's call history can retain an entire DOM tree. The helper yields to the next event loop turn before each collection because reading a weak reference keeps its target alive for the current job.
+
+The suite also exercises a failing ref, effect or class cleanup. `root.unmount()` should detach the remaining listeners and run the remaining cleanup callbacks before propagating the first error.
+
+Run `npm test -- tests/parity/cleanup.spec.tsx` to compare subscription cleanup, event delivery and root disposal with React DOM. These checks cover specific JavaScript references and behaviors. Browser-native allocations and application-specific leaks need separate profiling.
+
+## Coverage and dependency checks
 
 The required `test` job runs `npm run test:coverage`. It fails if aggregate coverage of `src/compat/**/*.{ts,tsx}` drops below any of these thresholds. Test files are excluded, and untested implementation files count toward the total.
 

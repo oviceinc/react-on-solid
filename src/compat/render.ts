@@ -22,6 +22,7 @@ import {
 } from 'solid-js'
 import { insert, Portal as SolidPortal } from 'solid-js/web'
 import { bindPortal, bindProps } from './attributes.js'
+import { disposeTree } from './cleanup.js'
 import { Component, createInstance, type ClassView } from './component.js'
 import {
   Fragment,
@@ -147,7 +148,7 @@ export function renderView(read: Accessor<unknown>, svg = false): JSX.Element {
   function release(entry: Slot) {
     if (roots === entry) roots = undefined
     else if (!(roots instanceof Set && roots.delete(entry))) return
-    entry.dispose?.()
+    if (entry.dispose) disposeTree(entry.dispose)
   }
   // Removing the last resource may unblock a transition. Complete that
   // update only after the entire subtree has been released.
