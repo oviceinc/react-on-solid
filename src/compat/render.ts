@@ -107,7 +107,10 @@ function makeSlot(item: Description, svg: boolean): Slot {
   const compare = (type as { compare?: (a: Props, b: Props) => boolean })
     .compare
   const [props, update] = createSignal(item.props, {
-    equals: compare ?? Object.is
+    // A custom memo comparator cannot veto moving a ref to a new owner.
+    equals: compare
+      ? (a, b) => compare(a, b) && (a.ref ?? null) === (b.ref ?? null)
+      : Object.is
   })
   return createRoot((dispose) => {
     try {

@@ -69,7 +69,7 @@ These interactions passed in Chrome with the installed tarball and the oVice for
 
 ## Reproduce the benchmark
 
-Run from a repository checkout. The optional benchmark has a separate lockfile so installing the main package and running its tests require neither React nor access to the private editor. Use Node.js 24, npm and Chrome. Configure `NODE_AUTH_TOKEN` for the [GitHub Packages registry](getting-started.md#install-a-tagged-release) before installing the benchmark dependencies. The benchmark's `.npmrc` scopes this credential to `npm.pkg.github.com`.
+Run from a repository checkout. The optional benchmark has a separate lockfile. The regular test suite installs its own React DOM baseline and requires no access to the private editor. Use Node.js 24, npm and Chrome. Configure `NODE_AUTH_TOKEN` for the [GitHub Packages registry](getting-started.md#install-a-tagged-release) before installing the benchmark dependencies. The benchmark's `.npmrc` scopes this credential to `npm.pkg.github.com`.
 
 ```sh
 npm ci
