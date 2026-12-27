@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { cpSync, readFileSync } from 'node:fs'
 import { cpus, platform, arch } from 'node:os'
-import { gzipSync } from 'node:zlib'
 import { chromium } from 'playwright-core'
 import { build, preview, version as vite } from 'vite'
 import { solidReactCompat } from '../vite.mjs'
@@ -21,7 +20,6 @@ async function prepare(name, plugins) {
     configFile: false,
     logLevel: 'error',
     plugins,
-    define: { 'process.env.IS_PREACT': false },
     build: { outDir: 'dist/' + name }
   }
   const { output } = await build(config)
@@ -35,24 +33,16 @@ async function prepare(name, plugins) {
     ids.some((id) => id.endsWith('/dist/compat/dom.js')),
     name === 'solid'
   )
-  // Count static JS only. Exclude dynamic language packs, fonts and styles.
-  const initial = new Set()
-  function visit(chunk) {
-    if (initial.has(chunk)) return
-    initial.add(chunk)
-    for (const file of chunk.imports)
-      visit(chunks.find((item) => item.fileName === file))
-  }
-  visit(chunks.find((chunk) => chunk.isEntry))
-  const gzipBytes = [...initial].reduce(
-    (size, chunk) => size + gzipSync(chunk.code, { level: 9 }).length,
-    0
+  cpSync(
+    root + '/node_modules/@excalidraw/excalidraw/dist/prod/fonts',
+    root + '/' + config.build.outDir + '/fonts',
+    { recursive: true }
   )
   const server = await preview({
     ...config,
     preview: { host: '127.0.0.1', port: 0 }
   })
-  return { name, server, gzipBytes, samples: [] }
+  return { name, server, samples: [] }
 }
 
 async function run(browser, target) {
@@ -116,7 +106,7 @@ try {
       if (round) target.samples.push(sample)
     }
   }
-  for (const { name, gzipBytes, samples } of targets) {
+  for (const { name, samples } of targets) {
     const summary = {}
     for (const key of [
       'mount',
@@ -132,7 +122,7 @@ try {
       )
     }
     console.log(
-      JSON.stringify({ name, gzipBytes, summary, samples }, (_, value) =>
+      JSON.stringify({ name, summary, samples }, (_, value) =>
         typeof value === 'number' ? Number(value.toFixed(3)) : value
       )
     )

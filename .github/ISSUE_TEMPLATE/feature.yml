@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a React API, library integration or tooling improvement.
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What are you trying to migrate?
+      description: Describe the component or library and the behavior you need.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Small example of the desired API or behavior
+      description: Include relevant upstream documentation, expected React behavior and any workarounds you tried.
+    validations:
+      required: true
