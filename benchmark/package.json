@@ -1,0 +1,10 @@
+{
+  "name": "excalidraw-benchmark",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@oviceinc/excalidraw": "0.17.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
